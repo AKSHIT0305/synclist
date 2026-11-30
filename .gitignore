@@ -1,36 +1,27 @@
-# Learn more https://docs.github.com/en/get-started/getting-started-with-git/ignoring-files
-
 # dependencies
 node_modules/
 
-# Expo
-.expo/
+# build output
 dist/
-web-build/
-expo-env.d.ts
+*.tsbuildinfo
 
-# Native
-.kotlin/
-*.orig.*
-*.jks
-*.p8
-*.p12
-*.key
-*.mobileprovision
+# Tauri (Rust build output and generated schemas)
+src-tauri/target/
+src-tauri/gen/schemas/
 
-# Metro
-.metro-health-check*
+# test output
+coverage/
+playwright-report/
+test-results/
 
 # debug
 npm-debug.*
-yarn-debug.*
-yarn-error.*
 
-# macOS
+# OS / editor
 .DS_Store
 *.pem
 
-# local env files (secrets) — only .env.example is committed
+# local env files (secrets): only .env.example is committed
 .env
 .env.*
 !.env.example
@@ -39,11 +30,5 @@ yarn-error.*
 supabase/.temp/
 supabase/.branches/
 
-# typescript
-*.tsbuildinfo
-
-example
-
-# generated native folders
-/ios
-/android
+# Vercel
+.vercel
