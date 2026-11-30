@@ -1,46 +1,32 @@
-import 'react-native-url-polyfill/auto';
-
-import { createClient, processLock, type SupabaseClient } from '@supabase/supabase-js';
-import { AppState, type AppStateStatus } from 'react-native';
+import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 
 import type { Database } from './database.types';
 import { getEnv } from './env';
-import { LargeSecureStore } from './largeSecureStore';
 
 export type AppSupabaseClient = SupabaseClient<Database>;
 
 let client: AppSupabaseClient | undefined;
 
-/** Lazily created so tests and the config-error screen can load without real env values. */
+/**
+ * Lazily created so tests and the config-error screen can load without real env values.
+ *
+ * PKCE flow: the code verifier is kept in local storage and the OAuth callback is exchanged
+ * explicitly (`/auth/callback` on web, the deep link on desktop), so automatic URL detection
+ * is off. The session persists in local storage, which on desktop is the Tauri webview's own
+ * storage. Supabase refreshes tokens while the page is visible.
+ */
 export function getSupabase(): AppSupabaseClient {
   if (!client) {
     const env = getEnv();
     client = createClient<Database>(env.supabaseUrl, env.supabaseAnonKey, {
       auth: {
-        storage: new LargeSecureStore(),
-        autoRefreshToken: true,
+        flowType: 'pkce',
         persistSession: true,
+        autoRefreshToken: true,
         detectSessionInUrl: false,
-        lock: processLock,
+        storageKey: 'synclist.auth',
       },
     });
-    registerAutoRefresh(client);
   }
   return client;
-}
-
-/**
- * React Native has no "page visibility", so supabase-js can't tell when the app is backgrounded.
- * Refresh tokens only while the app is in the foreground.
- */
-function registerAutoRefresh(supabase: AppSupabaseClient): void {
-  const onChange = (state: AppStateStatus) => {
-    if (state === 'active') {
-      void supabase.auth.startAutoRefresh();
-    } else {
-      void supabase.auth.stopAutoRefresh();
-    }
-  };
-  AppState.addEventListener('change', onChange);
-  onChange(AppState.currentState === 'active' ? 'active' : 'background');
 }

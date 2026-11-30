@@ -1,44 +1,19 @@
-import { Image } from 'expo-image';
-import { StyleSheet, View } from 'react-native';
+import { initialsOf } from './initials';
 
-import { Text } from './Text';
-import { palette } from './theme';
+export type AvatarProps = { name: string; url?: string | null; size?: number };
 
-export function initialsOf(name: string): string {
-  const parts = name.trim().split(/\s+/).filter(Boolean);
-  if (parts.length === 0) return '?';
-  const first = parts[0]?.[0] ?? '';
-  const last = parts.length > 1 ? (parts[parts.length - 1]?.[0] ?? '') : '';
-  return (first + last).toUpperCase();
-}
-
-export type AvatarProps = { name: string; uri?: string | null; size?: number; color?: string };
-
-export function Avatar({ name, uri, size = 40, color = palette.blue }: AvatarProps) {
-  const dimension = { width: size, height: size, borderRadius: size / 2 };
-  if (uri) {
-    return (
-      <Image
-        source={{ uri }}
-        style={dimension}
-        contentFit="cover"
-        accessibilityLabel={`${name}'s avatar`}
-        transition={150}
-      />
-    );
+export function Avatar({ name, url, size = 40 }: AvatarProps) {
+  const style = { width: size, height: size, fontSize: size * 0.4 };
+  if (url) {
+    return <img src={url} alt="" style={style} className="rounded-full object-cover" />;
   }
   return (
-    <View
-      style={[styles.fallback, dimension, { backgroundColor: color }]}
-      accessibilityLabel={`${name}'s avatar`}
+    <span
+      aria-hidden="true"
+      style={style}
+      className="inline-flex items-center justify-center rounded-full bg-accent font-semibold text-white"
     >
-      <Text style={{ color: '#FFFFFF', fontSize: size * 0.4, fontWeight: '600' }}>
-        {initialsOf(name)}
-      </Text>
-    </View>
+      {initialsOf(name)}
+    </span>
   );
 }
-
-const styles = StyleSheet.create({
-  fallback: { alignItems: 'center', justifyContent: 'center' },
-});

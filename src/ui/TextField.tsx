@@ -1,42 +1,30 @@
-import { StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
+import { useId, type InputHTMLAttributes } from 'react';
 
-import { Text } from './Text';
-import { useTheme } from './theme';
+export type TextFieldProps = InputHTMLAttributes<HTMLInputElement> & {
+  label: string;
+  error?: string | null;
+};
 
-export type TextFieldProps = TextInputProps & { label: string; error?: string | null };
-
-export function TextField({ label, error, style, ...rest }: TextFieldProps) {
-  const theme = useTheme();
+export function TextField({ label, error, className = '', ...rest }: TextFieldProps) {
+  const id = useId();
+  const errorId = `${id}-error`;
   return (
-    <View style={styles.wrapper}>
-      <Text variant="caption" muted>
+    <div className="flex flex-col gap-1.5">
+      <label htmlFor={id} className="text-sm font-medium text-neutral-700 dark:text-neutral-300">
         {label}
-      </Text>
-      <TextInput
-        accessibilityLabel={label}
-        placeholderTextColor={theme.colors.textMuted}
-        style={[
-          styles.input,
-          {
-            color: theme.colors.text,
-            backgroundColor: theme.colors.card,
-            borderColor: error ? theme.colors.danger : theme.colors.border,
-            borderRadius: theme.radius.md,
-          },
-          style,
-        ]}
+      </label>
+      <input
+        id={id}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={error ? errorId : undefined}
+        className={`h-10 rounded-lg border border-neutral-300 bg-white px-3 text-sm outline-none focus:border-accent focus:ring-2 focus:ring-accent/30 dark:border-neutral-700 dark:bg-neutral-900 ${className}`}
         {...rest}
       />
-      {error ? (
-        <Text variant="caption" style={{ color: theme.colors.danger }} accessibilityRole="alert">
+      {error && (
+        <p id={errorId} className="text-sm text-red-600 dark:text-red-400">
           {error}
-        </Text>
-      ) : null}
-    </View>
+        </p>
+      )}
+    </div>
   );
 }
-
-const styles = StyleSheet.create({
-  wrapper: { gap: 6 },
-  input: { minHeight: 52, paddingHorizontal: 16, fontSize: 16, borderWidth: 1 },
-});

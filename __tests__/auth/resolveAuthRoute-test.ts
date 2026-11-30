@@ -1,28 +1,25 @@
-import { resolveAuthRoute, type AuthRouteInput } from '@/features/auth/resolveAuthRoute';
+import { describe, expect, it } from 'vitest';
+
+import {
+  redirectFor,
+  resolveAuthRoute,
+  type AuthRouteInput,
+} from '@/features/auth/resolveAuthRoute';
 
 const onboarded = { onboardedAt: '2026-11-25T10:00:00Z' };
 
 function route(overrides: Partial<AuthRouteInput>) {
-  return resolveAuthRoute({
-    session: 'signedIn',
-    profile: onboarded,
-    widgetIntroSeen: true,
-    ...overrides,
-  });
+  return resolveAuthRoute({ session: 'signedIn', profile: onboarded, ...overrides });
 }
 
 describe('resolveAuthRoute', () => {
   it('waits while the stored session is being restored', () => {
-    expect(route({ session: 'loading', profile: undefined, widgetIntroSeen: null })).toBe(
-      'loading',
-    );
+    expect(route({ session: 'loading', profile: undefined })).toBe('loading');
   });
 
   it('sends signed-out users to sign-in, whatever else is known', () => {
     expect(route({ session: 'signedOut' })).toBe('sign-in');
-    expect(route({ session: 'signedOut', profile: undefined, widgetIntroSeen: null })).toBe(
-      'sign-in',
-    );
+    expect(route({ session: 'signedOut', profile: undefined })).toBe('sign-in');
   });
 
   it('waits for the profile after sign-in', () => {
@@ -35,16 +32,35 @@ describe('resolveAuthRoute', () => {
 
   it('asks for a profile until onboarding is completed', () => {
     expect(route({ profile: { onboardedAt: null } })).toBe('profile');
-    // even if the widget intro was already seen on this device (e.g. a second account)
-    expect(route({ profile: { onboardedAt: null }, widgetIntroSeen: true })).toBe('profile');
-  });
-
-  it('shows the widget intro once per device', () => {
-    expect(route({ widgetIntroSeen: false })).toBe('widget-intro');
-    expect(route({ widgetIntroSeen: null })).toBe('loading');
   });
 
   it('lands on home when everything is done', () => {
     expect(route({})).toBe('home');
+  });
+});
+
+describe('redirectFor', () => {
+  it('does nothing while loading or on error', () => {
+    expect(redirectFor('loading', '/settings')).toBeNull();
+    expect(redirectFor('error', '/')).toBeNull();
+  });
+
+  it('never interrupts the OAuth callback page', () => {
+    expect(redirectFor('sign-in', '/auth/callback')).toBeNull();
+    expect(redirectFor('home', '/auth/callback')).toBeNull();
+  });
+
+  it('pins signed-out users and new users to their page', () => {
+    expect(redirectFor('sign-in', '/')).toBe('/sign-in');
+    expect(redirectFor('sign-in', '/sign-in')).toBeNull();
+    expect(redirectFor('profile', '/settings')).toBe('/welcome');
+    expect(redirectFor('profile', '/welcome')).toBeNull();
+  });
+
+  it('lets onboarded users go anywhere in the app but sends them home from auth pages', () => {
+    expect(redirectFor('home', '/settings')).toBeNull();
+    expect(redirectFor('home', '/')).toBeNull();
+    expect(redirectFor('home', '/sign-in')).toBe('/');
+    expect(redirectFor('home', '/welcome')).toBe('/');
   });
 });

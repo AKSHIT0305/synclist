@@ -1,6 +1,5 @@
 import { useEffect } from 'react';
 
-import { useOnboardingStore } from '@/features/onboarding/onboardingStore';
 import { getSupabase } from '@/lib/supabase';
 
 import { useAuthStore } from './authStore';
@@ -8,13 +7,10 @@ import { useAuthStore } from './authStore';
 /** Restores the persisted session, then keeps the auth store in sync with Supabase. */
 export function useAuthBootstrap(): void {
   const setSession = useAuthStore((s) => s.setSession);
-  const loadWidgetIntroSeen = useOnboardingStore((s) => s.load);
 
   useEffect(() => {
     const supabase = getSupabase();
     let active = true;
-
-    void loadWidgetIntroSeen();
 
     supabase.auth
       .getSession()
@@ -26,7 +22,7 @@ export function useAuthBootstrap(): void {
       });
 
     // Don't call other supabase methods synchronously inside this callback (supabase-js warns
-    // it can deadlock); we only update the store, and queries react to it.
+    // it can deadlock); only update the store and let queries react.
     const { data } = supabase.auth.onAuthStateChange((_event, session) => {
       if (active) setSession(session);
     });
@@ -35,5 +31,5 @@ export function useAuthBootstrap(): void {
       active = false;
       data.subscription.unsubscribe();
     };
-  }, [setSession, loadWidgetIntroSeen]);
+  }, [setSession]);
 }

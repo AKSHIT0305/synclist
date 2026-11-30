@@ -1,6 +1,8 @@
+import { describe, expect, it, vi } from 'vitest';
+
 import { isValidOtp, parsePhoneNumber } from '@/features/auth/phoneOtp';
 
-jest.mock('@/lib/supabase', () => ({ getSupabase: jest.fn() }));
+vi.mock('@/lib/supabase', () => ({ getSupabase: vi.fn() }));
 
 describe('parsePhoneNumber', () => {
   it('normalises formatted numbers to E.164', () => {

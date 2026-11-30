@@ -1,65 +1,39 @@
-import {
-  GoogleSignin,
-  isErrorWithCode,
-  isSuccessResponse,
-  statusCodes,
-} from '@react-native-google-signin/google-signin';
-
-import { getEnv } from '@/lib/env';
+import { currentPlatform } from '@/lib/platform';
 import { getSupabase } from '@/lib/supabase';
 
-export type SignInResult =
-  { kind: 'success' } | { kind: 'cancelled' } | { kind: 'error'; message: string };
+import { parseAuthCallback, redirectUrlFor } from './oauth';
 
-let configured = false;
+/**
+ * Starts Google sign-in.
+ * - Web: the browser navigates to Google and comes back to /auth/callback.
+ * - Desktop: Google opens in the default browser; the app receives the deep link later
+ *   (see useDeepLinkAuth). Returns an error message, or null when the flow started.
+ */
+export async function startGoogleSignIn(): Promise<string | null> {
+  const platform = currentPlatform();
+  const { data, error } = await getSupabase().auth.signInWithOAuth({
+    provider: 'google',
+    options: {
+      redirectTo: redirectUrlFor(platform, window.location.origin),
+      skipBrowserRedirect: platform === 'desktop',
+      queryParams: { prompt: 'select_account' },
+    },
+  });
+  if (error) return error.message;
 
-function ensureConfigured(): void {
-  if (configured) return;
-  GoogleSignin.configure({ webClientId: getEnv().googleWebClientId });
-  configured = true;
+  if (platform === 'desktop') {
+    if (!data.url) return 'Could not start Google sign-in.';
+    const { openUrl } = await import('@tauri-apps/plugin-opener');
+    await openUrl(data.url);
+  }
+  return null;
 }
 
-/** Native Google sign-in → Google ID token → Supabase session. */
-export async function signInWithGoogle(): Promise<SignInResult> {
-  try {
-    ensureConfigured();
-    await GoogleSignin.hasPlayServices({ showPlayServicesUpdateDialog: true });
-    const response = await GoogleSignin.signIn();
-    if (!isSuccessResponse(response)) return { kind: 'cancelled' };
-
-    const idToken = response.data.idToken;
-    if (!idToken) {
-      return {
-        kind: 'error',
-        message: 'Google did not return an ID token. Check the web client id.',
-      };
-    }
-
-    const { error } = await getSupabase().auth.signInWithIdToken({
-      provider: 'google',
-      token: idToken,
-    });
-    if (error) return { kind: 'error', message: error.message };
-    return { kind: 'success' };
-  } catch (error) {
-    if (isErrorWithCode(error)) {
-      if (error.code === statusCodes.IN_PROGRESS) return { kind: 'cancelled' };
-      if (error.code === statusCodes.PLAY_SERVICES_NOT_AVAILABLE) {
-        return { kind: 'error', message: 'Google Play Services is not available on this device.' };
-      }
-    }
-    return {
-      kind: 'error',
-      message: error instanceof Error ? error.message : 'Google sign-in failed.',
-    };
-  }
-}
-
-export async function signOutOfGoogle(): Promise<void> {
-  try {
-    ensureConfigured();
-    await GoogleSignin.signOut();
-  } catch {
-    // Not signed in with Google (e.g. phone sign-in) — nothing to do.
-  }
+/** Finishes sign-in from a callback URL. Returns an error message, or null on success/ignore. */
+export async function completeSignIn(callbackUrl: string): Promise<string | null> {
+  const parsed = parseAuthCallback(callbackUrl);
+  if (parsed.kind === 'ignore') return null;
+  if (parsed.kind === 'error') return parsed.message;
+  const { error } = await getSupabase().auth.exchangeCodeForSession(parsed.code);
+  return error ? error.message : null;
 }
