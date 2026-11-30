@@ -10,7 +10,7 @@ const EAS_PROJECT_ID = process.env.EAS_PROJECT_ID || '6342594a-42f4-43a7-968a-85
  * iOS ships after the Android launch, so a placeholder is fine until then.
  */
 const GOOGLE_IOS_URL_SCHEME =
-  process.env.GOOGLE_IOS_URL_SCHEME ?? 'com.googleusercontent.apps.ios-not-configured';
+  process.env.GOOGLE_IOS_URL_SCHEME || 'com.googleusercontent.apps.ios-not-configured';
 
 export default ({ config }: ConfigContext): ExpoConfig => ({
   ...config,
