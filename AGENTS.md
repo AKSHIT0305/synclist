@@ -1,42 +1,39 @@
-This is an Expo/React Native mobile application. Prioritize mobile-first patterns, performance, and cross-platform compatibility.
+SyncList is a **Windows desktop app (Tauri v2) and a website (Vite + React)** sharing one React codebase, backed by Supabase. The main goal is lists that stay visible on the PC as pinned desktop widgets.
 
-## Expo has changed — do not trust your training data
+## Stack
 
-Expo ships breaking changes every SDK release. APIs you remember are likely renamed, moved, or removed. Before writing any code that touches an Expo, EAS, or React Native API:
+- Vite + React 19 + TypeScript strict (no `any`) + React Router
+- Tailwind CSS v4, TanStack Query (server state), Zustand (UI state), Zod (validation/env)
+- supabase-js v2 with the PKCE auth flow (Google OAuth)
+- Tauri v2 desktop shell in `src-tauri/` (plugins: deep-link, single-instance, opener, log)
+- Vitest + React Testing Library; pgTAP for RLS
 
-1. Read the major version of the `expo` package in `package.json`.
-2. Fetch the matching versioned docs: `https://docs.expo.dev/versions/v<major>.0.0/`
-3. For anything else, fetch https://docs.expo.dev/llms.txt — an index of all Expo docs with corrections to common LLM misconceptions. Follow its links to the specific page you need; never answer from memory.
+The old Expo/React Native app is archived on the `mobile-expo` branch. Don't bring Expo code back to `main`.
 
 ## Commands
 
-Use `bunx` instead of `npx` if the project uses bun (`bun.lock` present).
-
 ```bash
-npx expo install <package>  # ALWAYS use instead of npm/yarn/pnpm/bun add — resolves SDK-compatible versions
-npx expo start              # start the dev server
-npx expo lint               # lint
-npx tsc --noEmit            # typecheck
-npx expo-doctor             # diagnose dependency and config issues
-npx expo install --fix      # fix incompatible package versions
+npm run dev           # website at http://localhost:5173
+npm run desktop       # Tauri desktop app (starts Vite itself; needs Rust + MSVC Build Tools)
+npm run check         # typecheck + lint + vitest — run before declaring work done
+npm run test:rls      # pgTAP RLS tests against SUPABASE_DB_URL
+npm run db:push       # apply new migrations to the hosted project
+npm run db:types      # regenerate src/lib/database.generated.ts
+npm run build         # production web build into dist/
+npm run desktop:build # Windows installer (NSIS)
 ```
 
-Run lint and typecheck before declaring any task done.
+## Layout
 
-## Navigation & Routing
-
-- Use **Expo Router** for all navigation. Routes live in the root `app/` directory — every file there is a screen, `_layout.tsx` files define navigators. Keep non-route code in `src/` (the `@/` alias). **Never create `src/app/`**: Expo Router gives it precedence over `app/` and every route would silently disappear.
-- Auth gating uses `Stack.Protected` driven by the pure `resolveAuthRoute()` in `src/features/auth/`.
-- Import `Link`, `router`, and `useLocalSearchParams` from `expo-router`.
-- Docs: https://docs.expo.dev/router/introduction.md
-
-## Building with EAS
-
-Use EAS to build, sign, and submit the app in the cloud (`eas build`, `eas submit`) and to ship over-the-air updates (`eas update`) — no local Xcode or Android Studio required. Run EAS CLI as `bunx eas-cli <command>` in Bun projects, or `npx eas-cli@latest <command>` otherwise; substitute that for bare `eas` in docs examples.
-Docs: https://docs.expo.dev/eas/index.md
+- `src/` — all app code (`@/` alias). Features live in `src/features/<feature>/`, shared UI in `src/ui/`, clients and env in `src/lib/`.
+- `__tests__/` — Vitest tests named `*-test.ts(x)`.
+- `src-tauri/` — Rust shell and `tauri.conf.json`. Keep Rust minimal; logic belongs in TypeScript.
+- `supabase/` — migrations, pgTAP tests, config. `scripts/` — RLS runner, seed.
 
 ## Rules
 
-- If `ios/` and `android/` directories do not exist, they are generated (Continuous Native Generation). Never create or edit them by hand — configure native behavior in `app.json` and config plugins.
-- Expo Go only includes its bundled native modules. After adding a library with native code, the app needs a development build: `npx expo run:ios|android` locally, or `eas build --profile development`.
-- Prefer recommended Expo modules over third-party libraries, and check your available skills before adding dependencies. Docs: https://docs.expo.dev/versions/latest/index.md
+- Check `currentPlatform()` (`src/lib/platform.ts`) before using Tauri APIs, and import Tauri plugins dynamically so the website bundle still works in a plain browser.
+- Auth routing is driven by the pure `resolveAuthRoute()` / `redirectFor()` in `src/features/auth/`.
+- Desktop sign-in returns through `synclist://auth/callback`. Web sign-in returns through `/auth/callback`. Both must be in Supabase's allowed redirect URLs.
+- Client env vars must start with `VITE_` and be validated in `src/lib/env.ts`. Never put the service-role key in a `VITE_` variable.
+- New Tauri permissions go in `src-tauri/capabilities/`. Grant only what's needed.

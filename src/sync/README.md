@@ -1,6 +1,6 @@
 # src/sync
 
-Sync engine, arriving in **Phase 3**:
+Sync engine, arriving in **Phase 4**:
 
 - the outbox worker, which sends pending writes in order and retries with exponential backoff
 - delta sync on launch and on reconnect
