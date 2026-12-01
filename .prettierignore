@@ -6,3 +6,6 @@ src-tauri/target
 src-tauri/gen
 supabase/.temp
 supabase/config.jsonc
+
+# Published verbatim as a Claude Artifact; keep byte-identical to the live version
+prototype/artifact-widget/index.html
