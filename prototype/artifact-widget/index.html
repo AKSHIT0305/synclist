@@ -3,7 +3,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&family=Press+Start+2P&family=Bebas+Neue&family=Zen+Maru+Gothic:wght@500;700;900&family=Space+Grotesk:wght@400;500;700&family=Pixelify+Sans:wght@500;700&family=Anton&display=swap">
-<script type="application/json" id="claude-artifacts-manifest">{"permissions": ["overlay", "shortcuts", "menu-bar", "notifications"]}</script>
+<script type="application/json" id="claude-artifacts-manifest">{"permissions": ["overlay", "shortcuts", "menu-bar", "notifications", "full-access"]}</script>
 <style>
 /* VOICE everyday tool that can put on a costume: calm by default, playful when the person picks a theme
    IDEA a personal task manager (Things/Todoist family) whose whole world changes with the theme: arcade cabinet, football pitch, raked sand, deep space
@@ -136,6 +136,14 @@ h1:empty::before{content:'Untitled list';opacity:.45}
 .addrow input::placeholder{color:var(--soft)}
 .send{width:40px;height:40px;border-radius:12px;background:var(--accent);color:var(--on);display:grid;place-items:center;transform:scale(.5);opacity:0;transition:transform .3s var(--spring),opacity .2s}
 .add.has .send{transform:none;opacity:1}
+.mic,.tidy{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;color:var(--soft);transition:background .2s,color .2s}
+.mic:hover,.tidy:hover{background:var(--panel2);color:var(--ink)}
+.mic.on{background:var(--danger);color:#fff;animation:micpulse 1.2s ease-in-out infinite}
+@keyframes micpulse{50%{box-shadow:0 0 0 8px color-mix(in srgb,var(--danger) 25%,transparent)}}
+.tidy{color:var(--accent)}
+.tidy.busy svg{animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.addrow input.partial{color:var(--soft)}
 .chips{display:flex;flex-wrap:wrap;gap:6px;padding:0 14px 12px}
 .chips:empty{display:none}
 .pchip{display:inline-flex;align-items:center;gap:5px;height:26px;padding:0 10px;border-radius:99px;font-size:12.5px;font-weight:600;background:var(--panel2);animation:pop .3s var(--spring)}
@@ -181,6 +189,15 @@ ul{list-style:none;margin:0;padding:0}
 .meta .tod{color:var(--accent);font-weight:600}
 :root[data-skin=matchday] .meta,:root[data-skin=cosmos] .meta,:root[data-skin=arcade] .meta{color:color-mix(in srgb,var(--ink) 66%,transparent)}
 .who{width:20px;height:20px;border-radius:50%}
+.subl{margin:6px 0 0;display:flex;flex-direction:column;gap:4px}
+.subl:empty{display:none}
+.subl li{display:flex;align-items:flex-start;gap:8px;font-size:13.5px;line-height:1.4;color:color-mix(in srgb,var(--ink) 85%,transparent);overflow-wrap:anywhere}
+.subl li.sd span{text-decoration:line-through;color:var(--soft)}
+.scheck{flex:none;margin-top:1px;width:16px;height:16px;border-radius:5px;border:1.5px solid color-mix(in srgb,var(--ink) 35%,transparent);display:grid;place-items:center}
+.scheck svg{width:10px;height:10px;fill:none;stroke:var(--on);stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round;opacity:0}
+.sd .scheck{background:var(--accent);border-color:var(--accent)}
+.sd .scheck svg{opacity:1}
+.tnote{margin:6px 0 0;font-size:13.5px;line-height:1.45;color:color-mix(in srgb,var(--ink) 78%,transparent);white-space:pre-wrap;overflow-wrap:anywhere}
 .empty{text-align:center;padding:48px 16px;color:var(--soft)}
 .empty .art{width:84px;height:84px;margin:0 auto 14px;border-radius:24px;display:grid;place-items:center;background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--accent)}
 .empty .art svg{width:38px;height:38px}
@@ -191,6 +208,7 @@ ul{list-style:none;margin:0;padding:0}
 /* ---------- detail drawer ---------- */
 .detail{position:fixed;top:0;right:0;bottom:0;z-index:16;width:min(430px,100%);display:flex;flex-direction:column;background:var(--panel);border-left:1px solid var(--line);box-shadow:-20px 0 50px -20px #0006;transform:translateX(104%);transition:transform .38s var(--spring);overflow-y:auto}
 .detail.on{transform:none}
+.detail:not(.on){box-shadow:none;visibility:hidden;transition:transform .38s var(--spring),visibility 0s .38s}
 .dtop{display:flex;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--panel);z-index:1;app-region:drag}
 .dtop>*{app-region:no-drag}
 .dbody{padding:16px 18px 28px;display:flex;flex-direction:column;gap:18px}
@@ -251,6 +269,8 @@ ul{list-style:none;margin:0;padding:0}
 .sw[aria-pressed=true]{box-shadow:0 0 0 2px var(--panel),0 0 0 4px var(--ink)}
 .toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translate(-50%,160%);display:flex;align-items:center;gap:14px;padding:10px 10px 10px 18px;border-radius:14px;background:var(--ink);color:var(--bg);font-size:14px;box-shadow:0 10px 30px -10px #0008;transition:transform .45s var(--spring);z-index:30;max-width:calc(100% - 32px)}
 .toast.on{transform:translate(-50%,0)}
+.toast{visibility:hidden;transition:transform .45s var(--spring),visibility 0s .45s}
+.toast.on{visibility:visible;transition:transform .45s var(--spring),visibility 0s}
 .toast button{font-weight:700;padding:6px 10px;border-radius:8px;color:var(--bg);background:color-mix(in srgb,var(--bg) 18%,transparent)}
 #fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:40}
 .cheer{position:fixed;z-index:41;pointer-events:none;font:800 18px/1 var(--display);color:var(--accent);text-transform:var(--dcase);text-shadow:0 2px 0 #0005;white-space:nowrap;transform:translate(-50%,-50%)}
@@ -259,7 +279,26 @@ ul{list-style:none;margin:0;padding:0}
 .finale{position:fixed;inset:0;z-index:41;display:grid;place-items:center;pointer-events:none}
 .finale b{font:800 clamp(40px,9vw,96px)/1 var(--display);color:var(--accent);text-transform:var(--dcase);text-shadow:0 6px 0 #0004;letter-spacing:var(--dtrack)}
 :root[data-skin=arcade] .finale b{font-size:clamp(22px,5vw,48px);text-shadow:4px 4px 0 #00e5ff}
-.ro .add,.ro .danger,.ro .sh button,.ro #listMenuBtn,.ro .gact{display:none}
+.ro .add,.ro .danger,.ro .sh button,.ro #listMenuBtn,.ro .gact,.ro .tdel{display:none}
+.tdel{flex:none;align-self:center;width:32px;height:32px;margin:-4px 0;border-radius:9px;display:grid;place-items:center;color:var(--soft);opacity:.6;transition:opacity .15s,color .15s,background .15s}
+.tdel:hover{opacity:1;color:var(--danger);background:color-mix(in srgb,var(--danger) 12%,transparent)}
+.tdel svg{width:17px;height:17px}
+.shb{display:flex;gap:2px}
+#delMode[aria-pressed=true]{color:var(--danger);background:color-mix(in srgb,var(--danger) 12%,transparent)}
+.nav.pick .pickbox{width:18px;height:18px;border-radius:6px;border:2px solid color-mix(in srgb,var(--ink) 35%,transparent);display:grid;place-items:center;color:#fff}
+.nav.pick[aria-pressed=true] .pickbox{background:var(--danger);border-color:var(--danger)}
+.nav.pick .pickbox svg{width:12px;height:12px;stroke-width:3.4}
+.delbar{display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px;margin:0 10px 6px;font-size:12.5px}
+.selall{display:inline-flex;align-items:center;gap:6px;color:var(--soft);font-weight:500;cursor:pointer}
+.selall input{width:14px;height:14px;margin:0;accent-color:var(--danger)}
+.delacts{margin-left:auto;display:inline-flex;gap:10px}
+.dlink{font-size:12.5px;font-weight:600;color:var(--soft);padding:2px 0}
+.dlink:hover{color:var(--ink)}
+.delgo{color:var(--danger)}
+.delgo:hover{color:var(--danger);text-decoration:underline}
+.delgo:disabled{opacity:.4;cursor:default;text-decoration:none}
+#lists .nav{cursor:grab}
+.nav.ldrag{position:relative;z-index:3;cursor:grabbing;background:var(--panel);box-shadow:0 10px 24px -10px #0008,0 0 0 2px var(--accent)}
 
 /* ---------- Trainer and Gym extras ---------- */
 :root[data-skin=trainer] h1,:root[data-skin=gym] h1{font-weight:400}
@@ -301,6 +340,38 @@ ul{list-style:none;margin:0;padding:0}
 .head .t{padding-bottom:2px}
 .prog{align-self:center}
 
+/* ---------- notifications and @mentions ---------- */
+.bell{position:relative}
+.bell .badge{position:absolute;top:-6px;right:-6px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--danger);color:#fff;font-size:11px;font-weight:700;line-height:18px;text-align:center;font-variant-numeric:tabular-nums;box-shadow:0 0 0 2px var(--panel);animation:pop .3s var(--spring)}
+.npanel{position:fixed;z-index:19;top:56px;right:max(3vw,14px);width:min(380px,calc(100% - 24px));max-height:min(520px,calc(100% - 72px));display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:0 22px 50px -18px #0009;overflow:hidden;transform-origin:top right;animation:npop .24s var(--spring)}
+@keyframes npop{from{opacity:0;transform:scale(.96) translateY(-6px)}}
+.nhead{display:flex;align-items:center;gap:8px;padding:10px 10px 10px 16px;border-bottom:1px solid var(--line)}
+.nhead b{flex:1;font-size:15px}
+.nlist{overflow-y:auto;padding:6px}
+.nitem{display:flex;gap:10px;width:100%;text-align:left;padding:10px;border-radius:12px;align-items:flex-start;line-height:1.4}
+.nitem:hover{background:var(--panel2)}
+.nitem img{width:32px;height:32px;border-radius:50%;flex:none}
+.nitem .nt{flex:1;font-size:13.5px}
+.nitem .nt strong{font-weight:650}
+.nitem .ns{margin-top:3px;color:var(--soft);font-size:12.5px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.nitem .nw{display:block;margin-top:4px;color:var(--soft);font-size:11.5px}
+.nitem .ud{width:8px;height:8px;border-radius:50%;background:var(--accent);margin-top:6px;flex:none}
+.nitem.read .ud{visibility:hidden}
+.nitem.read .nt{color:var(--soft)}
+.nempty{padding:36px 18px;text-align:center;color:var(--soft);font-size:13.5px}
+.mwrap{position:relative}
+.mmenu{position:fixed;z-index:25;max-height:280px;overflow-y:auto;background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:0 16px 36px -14px #0008;padding:5px;display:flex;flex-direction:column;gap:2px;animation:npop .18s var(--ease)}
+.mopt{display:flex;align-items:center;gap:10px;padding:7px 9px;border-radius:9px;text-align:left;font-size:14px;font-weight:500}
+.mopt img{width:26px;height:26px;border-radius:50%}
+.mopt[aria-selected=true]{background:color-mix(in srgb,var(--accent) 16%,transparent)}
+.mnone{padding:8px 10px;color:var(--soft);font-size:13px}
+.dsave{display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px}
+.dDone{height:42px;padding:0 26px;border-radius:12px;background:var(--accent);color:var(--on);font-weight:700;font-size:15px;box-shadow:var(--glow);transition:transform .15s var(--spring),filter .15s}
+.dDone:hover{filter:brightness(1.07)}
+.dDone:active{transform:scale(.96)}
+.dhint{font-size:12.5px;color:var(--soft);display:inline-flex;align-items:center;gap:6px}
+.dhint::before{content:'';width:7px;height:7px;border-radius:50%;background:var(--accent)}
+
 /* ---------- narrow screens and the installed widget ---------- */
 @media (max-width:820px){
   .app{grid-template-columns:minmax(0,1fr)}
@@ -312,11 +383,40 @@ ul{list-style:none;margin:0;padding:0}
   .ring{width:58px;height:58px}
   .board b{font-size:28px;min-width:38px}
 }
-.widget body{background:transparent}
-.widget .app{contain:paint;margin:8px;height:calc(100% - 16px);border-radius:22px;overflow:hidden;background:transparent;box-shadow:0 0 0 1px color-mix(in srgb,var(--ink) 14%,transparent)}
+.menuBtn{display:inline-flex}
+.navClose{display:grid}
+@media (min-width:821px){
+  .app{transition:grid-template-columns .35s var(--ease)}
+  .app.sideoff{grid-template-columns:0 minmax(0,1fr)}
+  .app.sideoff .side{visibility:hidden;padding:0;border:0;overflow:hidden}
+}
+/* the top bar's drag strip sits under the open drawer and swallowed its clicks */
+@media (max-width:820px){.app.navopen .top,.app.navopen .top .sp{app-region:no-drag}}
+.side,.side *{app-region:no-drag}
+.side .brand{app-region:drag}
+.side .brand .navClose{app-region:no-drag}
+/* very small widget */
+@media (max-width:380px){:root:not(.widget) .prog{display:none}}
+/* seamless: scroll without visible scrollbars or divider lines */
+.side,.main,.detail,.sheet{scrollbar-width:none}
+.side::-webkit-scrollbar,.main::-webkit-scrollbar,.detail::-webkit-scrollbar,.sheet::-webkit-scrollbar{display:none}
+.widget .side{border-right:0}
+.widget .detail{border-left:0}
+.widget body{background:transparent;-webkit-user-select:none;user-select:none}
+.widget input,.widget textarea,.widget [contenteditable]{-webkit-user-select:text;user-select:text}
+.widget *{app-region:no-drag!important}
+.widget .app{contain:paint;margin:8px;height:calc(100% - 16px);border-radius:22px;overflow:hidden;background:transparent}
 .widget #scene{inset:8px;border-radius:22px;background:var(--bg)}
 .widget .content{padding-inline:14px}
 .widget .tips{display:none}
+.rz{display:none}
+.widget .rz{display:block;position:fixed;z-index:50;app-region:no-drag;touch-action:none;background:#00000003}
+.rz[data-d=nw],.rz[data-d=ne],.rz[data-d=sw],.rz[data-d=se]{width:20px;height:20px}
+.rz[data-d=nw]{top:0;left:0;cursor:nwse-resize}.rz[data-d=se]{bottom:0;right:0;cursor:nwse-resize}
+.rz[data-d=ne]{top:0;right:0;cursor:nesw-resize}.rz[data-d=sw]{bottom:0;left:0;cursor:nesw-resize}
+.rz[data-d=n]{top:0;left:20px;right:20px;height:8px;cursor:ns-resize}.rz[data-d=s]{bottom:0;left:20px;right:20px;height:8px;cursor:ns-resize}
+.rz[data-d=e]{right:0;top:20px;bottom:20px;width:8px;cursor:ew-resize}.rz[data-d=w]{left:0;top:20px;bottom:20px;width:8px;cursor:ew-resize}
+.widget .rz[data-d=se]::after{content:'';position:absolute;right:11px;bottom:11px;width:9px;height:9px;border-right:2px solid color-mix(in srgb,var(--ink) 35%,transparent);border-bottom:2px solid color-mix(in srgb,var(--ink) 35%,transparent);border-bottom-right-radius:3px;pointer-events:none}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:0s!important;animation:none!important}}
 </style>
 
@@ -352,7 +452,8 @@ ul{list-style:none;margin:0;padding:0}
     <div class="brand"><span class="logo"><svg class="ic" viewBox="0 0 24 24"><path d="M5 12.5l4.2 4.2L19 7"/></svg></span>SyncList<button class="navClose" id="navClose" aria-label="Close sidebar" title="Close sidebar"><svg class="ic" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button></div>
     <label class="search"><svg class="ic" viewBox="0 0 24 24" style="width:16px;height:16px"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="q" placeholder="Search" aria-label="Search tasks"></label>
     <nav id="views"></nav>
-    <div class="sh"><span>Lists</span><button id="newList" aria-label="New list"><svg class="ic" viewBox="0 0 24 24" style="width:16px;height:16px"><path d="M12 5v14M5 12h14"/></svg></button></div>
+    <div class="sh"><span>Lists</span><span class="shb"><button id="delMode" aria-label="Delete lists" title="Delete lists" aria-pressed="false"><svg class="ic" viewBox="0 0 24 24" style="width:16px;height:16px"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button><button id="newList" aria-label="New list"><svg class="ic" viewBox="0 0 24 24" style="width:16px;height:16px"><path d="M12 5v14M5 12h14"/></svg></button></span></div>
+    <div class="delbar" id="delbar" hidden><label class="selall"><input type="checkbox" id="selAll"> Select all</label><span class="delacts"><button class="dlink" id="delCancel">Cancel</button><button class="dlink delgo" id="delGo" disabled>Delete</button></span></div>
     <nav id="lists"></nav>
     <div class="sfoot">
       <button class="nav" id="themeBtn2"><span class="ni"><svg class="ic" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.6-.8 1.6-1.6 0-1-.8-1.4-.8-2.4 0-.9.7-1.6 1.6-1.6H17a4 4 0 0 0 4-4C21 6.6 17 3 12 3z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7" r="1"/><circle cx="15" cy="7.5" r="1"/></svg></span><span class="lbl">Themes</span></button>
@@ -369,6 +470,7 @@ ul{list-style:none;margin:0;padding:0}
       <button class="ib" id="pin" hidden aria-label="Keep on top" title="Keep on top"><svg class="ic" viewBox="0 0 24 24"><path d="M12 17v5M8 3h8l-1 6 3 4H6l3-4z"/></svg></button>
       <button class="ib" id="dock" hidden aria-label="Back to a normal window" title="Back to a normal window"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 9h18"/></svg></button>
       <button class="ib" id="listMenuBtn" hidden aria-label="List options"><svg class="ic" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></svg></button>
+      <button class="ib bell" id="bellBtn" hidden aria-label="Notifications" aria-haspopup="dialog" aria-expanded="false" aria-controls="npanel"><svg class="ic" viewBox="0 0 24 24"><path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg><span class="badge" id="bellBadge" hidden></span></button>
       <button class="ib" id="themeBtn" aria-label="Themes"><svg class="ic" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.6-.8 1.6-1.6 0-1-.8-1.4-.8-2.4 0-.9.7-1.6 1.6-1.6H17a4 4 0 0 0 4-4C21 6.6 17 3 12 3z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7" r="1"/><circle cx="15" cy="7.5" r="1"/></svg></button>
     </div>
     <div class="content">
@@ -377,7 +479,7 @@ ul{list-style:none;margin:0;padding:0}
         <div class="prog" id="prog"></div>
       </div>
       <form class="add" id="add" autocomplete="off">
-        <div class="addrow"><span class="plus"></span><input id="newTask" aria-label="New task" maxlength="300"><button class="send" aria-label="Add task"><svg class="ic" viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button></div>
+        <div class="addrow"><span class="plus"></span><input id="newTask" aria-label="New task" maxlength="300"><button type="button" class="tidy" id="tidy" hidden aria-label="Tidy with Claude" title="Tidy with Claude"><svg class="ic" viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg></button><button type="button" class="mic" id="mic" hidden aria-label="Speak a task" aria-pressed="false" title="Speak a task"><svg class="ic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><button class="send" aria-label="Add task"><svg class="ic" viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button></div>
         <div class="chips" id="chips"></div>
       </form>
       <p class="tips" id="tips">Type <kbd>tomorrow</kbd> <kbd>fri 5pm</kbd> <kbd>12 dec</kbd> <kbd>daily</kbd> <kbd>!1</kbd> <kbd>#list</kbd> in a task to set it. <kbd>N</kbd> new task · <kbd>/</kbd> search · <kbd>Esc</kbd> close.</p>
@@ -396,9 +498,9 @@ ul{list-style:none;margin:0;padding:0}
     <div class="two"><div class="f"><label for="dTime">Reminder time</label><input type="time" id="dTime"></div><div class="f"><label for="dRepeat">Repeat</label><select id="dRepeat"><option value="">Never</option><option value="daily">Every day</option><option value="weekdays">Weekdays</option><option value="weekly">Every week</option><option value="monthly">Every month</option></select></div></div>
     <div class="f"><label>Priority</label><div class="seg" id="dPri"><button data-p="0">None</button><button data-p="1"><i class="pdot" style="background:var(--pri1)"></i>Low</button><button data-p="2"><i class="pdot" style="background:var(--pri2)"></i>Medium</button><button data-p="3"><i class="pdot" style="background:var(--pri3)"></i>High</button></div></div>
     <div class="f"><label>Steps <span id="dSubCount"></span></label><div class="subbar" id="dSubBar"><i></i></div><ul class="subs" id="dSubs"></ul><form class="subadd" id="dSubAdd" autocomplete="off"><input id="dSubIn" placeholder="Add a step" maxlength="200"></form></div>
-    <div class="f"><label for="dNotes">Notes</label><textarea class="notes" id="dNotes" placeholder="Links, details, anything useful" maxlength="5000"></textarea></div>
+    <div class="f"><label for="dNotes">Notes</label><div class="mwrap"><textarea class="notes" id="dNotes" placeholder="Links, details, anything useful" maxlength="5000" aria-controls="mMenu"></textarea></div></div>
+    <div class="dsave"><button class="dDone" id="dDone" title="Save changes (Ctrl+Enter)">Done</button><span class="dhint" id="dHint" hidden>Unsaved changes</span></div>
     <p class="dmeta" id="dMeta"></p>
-    <button class="danger" id="dDelete">Delete task</button>
   </div>
 </aside>
 </div>
@@ -416,8 +518,14 @@ ul{list-style:none;margin:0;padding:0}
   <button class="ib" id="clearDone" style="justify-content:flex-start">Clear finished tasks</button>
   <button class="danger" id="delList">Delete list</button>
 </div>
+<div class="mmenu" id="mMenu" role="listbox" aria-label="People to mention" hidden></div>
+<div class="npanel" id="npanel" role="dialog" aria-label="Notifications" hidden>
+  <div class="nhead"><b>Notifications</b><button class="gact" id="nReadAll" hidden>Mark all read</button><button class="ib" id="nClose" aria-label="Close notifications"><svg class="ic" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="nlist" id="nlist"></div>
+</div>
 <div class="toast" id="toast" role="status"><span id="toastMsg"></span><button id="toastBtn" hidden>Undo</button></div>
 <canvas id="fx"></canvas>
+<div class="rz" data-d="nw" aria-hidden="true"></div><div class="rz" data-d="n" aria-hidden="true"></div><div class="rz" data-d="ne" aria-hidden="true"></div><div class="rz" data-d="e" aria-hidden="true"></div><div class="rz" data-d="se" aria-hidden="true"></div><div class="rz" data-d="s" aria-hidden="true"></div><div class="rz" data-d="sw" aria-hidden="true"></div><div class="rz" data-d="w" aria-hidden="true"></div>
 
 <script type="module">
 {
@@ -569,21 +677,21 @@ function buildGroups() {
   }
   if (v === 'today') {
     const late = T.filter((t) => isOpenish(t) && t.due && t.due < today()).sort((a, b) => a.due.localeCompare(b.due) || byPri(a, b));
-    const now = T.filter((t) => isOpenish(t) && t.due === today()).sort(byPri);
+    const now = T.filter((t) => isOpenish(t) && t.due === today()).sort(byOrder);
     const fin = T.filter((t) => t.done && !S.justDone.has(t.id) && inTodayScope(t)).sort((a, b) => (b.doneAt ?? 0) - (a.doneAt ?? 0));
     if (late.length) G.push({ key: 'late', label: V().late, items: late, cls: 'late', showList: true, showDue: true, act: { label: 'Move all to today', fn: () => { late.forEach((t) => store.patch('task', t.id, { due: today() })); toast(`Moved ${late.length} to today`); } } });
-    if (now.length || !late.length) G.push({ key: 'now', label: late.length ? V().today : '', items: now, showList: true });
+    if (now.length || !late.length) G.push({ key: 'now', label: late.length ? V().today : '', items: now, showList: true, drag: true });
     if (fin.length) G.push({ key: 'done', label: 'Finished today', items: fin, fold: true, showList: true });
   } else if (v === 'upcoming') {
-    const up = T.filter((t) => isOpenish(t) && t.due && t.due > today()).sort((a, b) => a.due.localeCompare(b.due) || byPri(a, b));
+    const up = T.filter((t) => isOpenish(t) && t.due && t.due > today()).sort((a, b) => a.due.localeCompare(b.due) || byOrder(a, b));
     const week = dayOff(7), byDay = new Map(), later = [];
     for (const t of up) (t.due <= week ? (byDay.get(t.due) || byDay.set(t.due, []).get(t.due)) : later).push(t);
-    for (const [d, items] of byDay) G.push({ key: 'd' + d, label: dueLabel(d), items, showList: true });
+    for (const [d, items] of byDay) G.push({ key: 'd' + d, label: dueLabel(d), items, showList: true, drag: true });
     if (later.length) G.push({ key: 'later', label: 'Later', items: later, showList: true, showDue: true });
   } else if (v === 'all') {
     for (const id of ['inbox', ...sortedLists().map((l) => l.id)]) {
       const items = T.filter((t) => isOpenish(t) && listOf(t) === id).sort(byOrder);
-      if (items.length) G.push({ key: 'l' + id, label: listName(id), dot: listColour(id), items, showDue: true });
+      if (items.length) G.push({ key: 'l' + id, label: listName(id), dot: listColour(id), items, showDue: true, drag: true });
     }
   } else if (v === 'done') {
     const fin = T.filter((t) => t.done).sort((a, b) => (b.doneAt ?? 0) - (a.doneAt ?? 0)).slice(0, 300);
@@ -610,10 +718,12 @@ function scope() {
 /* ---------- feedback: particles, words, sound ---------- */
 const fx = $('#fx'), ctx = fx.getContext('2d');
 let parts = [], raf = 0;
-function sizeFx() { const d = devicePixelRatio || 1; fx.width = innerWidth * d; fx.height = innerHeight * d; ctx.setTransform(d, 0, 0, d, 0, 0); }
+function curZoom() { return parseFloat(root.style.zoom) || 1; }
+function sizeFx() { const d = devicePixelRatio || 1, z = curZoom(); fx.width = (innerWidth / z) * d; fx.height = (innerHeight / z) * d; ctx.setTransform(d, 0, 0, d, 0, 0); }
 addEventListener('resize', sizeFx); sizeFx();
 function burst(x, y, n = 16, power = 4.6) {
   if (reduce.matches) return;
+  { const z = curZoom(); x /= z; y /= z; }
   const cs = getComputedStyle(root), a1 = cs.getPropertyValue('--accent').trim(), a2 = cs.getPropertyValue('--accent2').trim();
   const kind = S.skin;
   const cols = kind === 'matchday' ? ['#ffffff', a1, '#ffffff'] : kind === 'zen' ? ['#f4b6c2', '#e98aa0', '#9bbf86'] : kind === 'trainer' ? ['#ffc928', '#2f6fe4', '#ffffff'] : kind === 'gym' ? ['#ffffff', '#e8e8e2', a1] : [a1, a2, '#ffd23f'];
@@ -626,7 +736,7 @@ function burst(x, y, n = 16, power = 4.6) {
 }
 function star(r) { ctx.beginPath(); for (let i = 0; i < 10; i++) { const a = (i * Math.PI) / 5, rr = i % 2 ? r * 0.45 : r; ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); } ctx.fill(); }
 function tick() {
-  ctx.clearRect(0, 0, innerWidth, innerHeight);
+  ctx.clearRect(0, 0, fx.width, fx.height);
   parts = parts.filter((p) => p.life > 0);
   for (const p of parts) {
     p.vy += p.g; p.x += p.vx; p.y += p.vy; p.vx *= 0.97; p.rot += p.vr; p.life -= p.fade;
@@ -647,7 +757,7 @@ function cheer(x, y, text) {
   if (reduce.matches) return;
   const el = document.createElement('div');
   el.className = 'cheer'; el.textContent = text;
-  el.style.left = x + 'px'; el.style.top = y + 'px';
+  el.style.left = x / curZoom() + 'px'; el.style.top = y / curZoom() + 'px';
   document.body.appendChild(el);
   el.animate([{ opacity: 0, transform: 'translate(-50%,-30%) scale(.6)' }, { opacity: 1, transform: 'translate(-50%,-110%) scale(1.08)', offset: 0.3 }, { opacity: 0, transform: 'translate(-50%,-200%) scale(1)' }], { duration: 1100, easing: 'cubic-bezier(.2,.8,.2,1)' }).onfinish = () => el.remove();
 }
@@ -676,9 +786,9 @@ function sound(kind) {
   } catch {}
 }
 let toastTimer = 0;
-function toast(msg, undo) {
+function toast(msg, undo, label = 'Undo') {
   $('#toastMsg').textContent = msg;
-  const b = $('#toastBtn'); b.hidden = !undo;
+  const b = $('#toastBtn'); b.hidden = !undo; b.textContent = label;
   b.onclick = () => { undo?.(); $('#toast').classList.remove('on'); };
   $('#toast').classList.add('on');
   clearTimeout(toastTimer); toastTimer = setTimeout(() => $('#toast').classList.remove('on'), 5000);
@@ -696,6 +806,7 @@ function navBtn(id, label, ic, count, dot) {
   return b;
 }
 function renderSide() {
+  if (S.listDrag) return;
   const c = counts(), v = V();
   $('#views').replaceChildren(
     navBtn('list:inbox', v.inbox, 'inbox', c.inbox),
@@ -704,7 +815,21 @@ function renderSide() {
     navBtn('all', v.all, 'stack', c.all),
     navBtn('done', v.done, 'book', ''),
   );
-  $('#lists').replaceChildren(...sortedLists().map((l) => navBtn('list:' + l.id, l.name || 'Untitled list', null, c[l.id], colourOf(l.color))));
+  $('#lists').replaceChildren(...sortedLists().map((l) => {
+    const b = navBtn('list:' + l.id, l.name || 'Untitled list', null, c[l.id], colourOf(l.color));
+    if (S.delMode) {
+      const on = S.delSel.has(l.id);
+      b.classList.add('pick'); b.setAttribute('aria-pressed', String(on)); b.removeAttribute('aria-current');
+      b.querySelector('.ni').innerHTML = `<i class="pickbox">${on ? icon('check') : ''}</i>`;
+      b.onclick = () => { on ? S.delSel.delete(l.id) : S.delSel.add(l.id); $('#delGo').dataset.armed = ''; renderSide(); };
+    } else {
+      b.title = 'Click to open, drag to reorder';
+      b.onclick = () => { if (!b._noclick) go('list:' + l.id); };
+      bindListDrag(b);
+    }
+    return b;
+  }));
+  syncDelBar();
 }
 
 /* ---------- header ---------- */
@@ -757,8 +882,9 @@ const rows = new Map();
 function makeRow(id) {
   const el = document.createElement('li');
   el.className = 'task'; el.dataset.id = id;
-  el.innerHTML = `<span class="trash">Delete</span><button class="check" role="checkbox" aria-checked="false" aria-label="Mark done"><svg viewBox="0 0 24 24"><path class="tick" d="M5 12.5l4.2 4.2L19 7"/></svg></button><div class="tm"><span class="title"></span><div class="meta"></div></div><img class="who" alt="" hidden>`;
+  el.innerHTML = `<span class="trash">Delete</span><button class="check" role="checkbox" aria-checked="false" aria-label="Mark done"><svg viewBox="0 0 24 24"><path class="tick" d="M5 12.5l4.2 4.2L19 7"/></svg></button><div class="tm"><span class="title"></span><div class="meta"></div><ul class="subl"></ul><p class="tnote" hidden></p></div><img class="who" alt="" hidden><button class="tdel" aria-label="Delete task" title="Delete task"><svg class="ic" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button>`;
   el.querySelector('.check').onclick = (e) => { e.stopPropagation(); toggle(id, e.currentTarget); };
+  el.querySelector('.tdel').onclick = (e) => { e.stopPropagation(); removeTask(id); };
   bindGestures(el, id);
   return el;
 }
@@ -776,11 +902,21 @@ function fillRow(el, t, g) {
   if (t.time && !t.done) m.push(`<span class="${t.due === today() && t.time <= nowHM() ? 'late' : ''}">${icon('clock')}${esc(fmtTime(t.time))}</span>`);
   if (t.repeat) m.push(`<span title="${esc(REPEAT[t.repeat] || '')}">${icon('repeat')}${esc(REPEAT[t.repeat] || '')}</span>`);
   const subs = Array.isArray(t.subtasks) ? t.subtasks : [];
-  if (subs.length) m.push(`<span>${icon('steps')}${subs.filter((s) => s.d).length}/${subs.length}</span>`);
-  if (t.notes) m.push(`<span>${icon('note')}</span>`);
   if (g.showList) { const l = listOf(t); m.push(`<span><i class="dotc" style="width:8px;height:8px;border-radius:50%;background:${listColour(l)}"></i>${esc(listName(l))}</span>`); }
   el.querySelector('.meta').innerHTML = m.join('');
   el.querySelector('.who').dataset.uid = (t.done && t.doneBy) || '';
+  el.querySelector('.subl').replaceChildren(...subs.map((s) => {
+    const li = document.createElement('li'); if (s.d) li.className = 'sd';
+    li.innerHTML = `<button class="scheck" role="checkbox" aria-checked="${!!s.d}" aria-label="Step done"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.2 4.2L19 7"/></svg></button><span></span>`;
+    li.querySelector('span').textContent = s.t;
+    li.querySelector('button').onclick = (e) => {
+      e.stopPropagation(); if (S.ro) return;
+      if (!s.d) { const r = e.currentTarget.getBoundingClientRect(); burst(r.left + 8, r.top + 8, 8, 3); sound('step'); }
+      store.patch('task', t.id, { subtasks: subs.map((x) => (x.id === s.id ? { ...x, d: !x.d } : x)) });
+    };
+    return li;
+  }));
+  const nt = el.querySelector('.tnote'); nt.textContent = t.notes || ''; nt.hidden = !t.notes;
 }
 function snapRects() { const m = new Map(); rows.forEach((el, id) => m.set(id, el.getBoundingClientRect())); return m; }
 function flip(before) {
@@ -933,7 +1069,9 @@ function addTask(text) {
   const listId = p.listId || d.listId;
   const siblings = S.tasks.filter((t) => !t.done && listOf(t) === listId);
   const order = siblings.length ? Math.min(...siblings.map((t) => t.order ?? 0)) - 1 : 0;
-  store.put('task', store.newId('task'), { listId, title: p.title.slice(0, 300), done: false, due: p.due || d.due, time: p.time, repeat: p.repeat, priority: p.priority, notes: '', subtasks: [], order, createdBy: S.me, createdAt: Date.now() });
+  const nid = store.newId('task');
+  if (pendingMentions.size) sendMentions({ id: nid, title: p.title.slice(0, 300) }, p.title, 'add');
+  store.put('task', nid, { listId, title: p.title.slice(0, 300), done: false, due: p.due || d.due, time: p.time, repeat: p.repeat, priority: p.priority, notes: '', subtasks: [], order, createdBy: S.me, createdAt: Date.now() });
 }
 
 /* ---------- actions ---------- */
@@ -1021,7 +1159,7 @@ $('#listMenuBtn').onclick = (e) => {
   }));
   const del = $('#delList'); del.dataset.armed = ''; del.textContent = 'Delete list';
   const r = e.currentTarget.getBoundingClientRect();
-  m.style.top = r.bottom + 8 + 'px'; m.style.right = Math.max(8, innerWidth - r.right) + 'px';
+  m.style.top = (r.bottom + 8) / curZoom() + 'px'; m.style.right = Math.max(8, innerWidth - r.right) / curZoom() + 'px';
   m.hidden = false;
 };
 $('#delList').onclick = async () => {
@@ -1043,24 +1181,38 @@ $('#clearDone').onclick = () => {
 };
 
 /* ---------- detail drawer ---------- */
+const DR = { v: {} };
 const D = { title: $('#dTitle'), notes: $('#dNotes'), list: $('#dList'), date: $('#dDate') };
 function openDetail(id) {
+  if (S.openId && S.openId !== id) closeDetail();
+  if (S.openId !== id) DR.v = {};
   S.openId = id;
   $('#detail').classList.add('on'); $('#scrim').classList.add('on');
   renderDetail(true); renderTasks(false);
 }
 function closeDetail() {
   if (!S.openId) return;
-  saveText();
+  const diff = S.ro ? {} : draftDiff();
+  const kept = Object.keys(diff).length ? { id: S.openId, v: { ...DR.v }, pm: [...pendingMentions].filter(([, m]) => m.src !== 'add') } : null;
+  DR.v = {};
+  for (const [k, m] of pendingMentions) if (m.src !== 'add') pendingMentions.delete(k);
   S.openId = null;
   $('#detail').classList.remove('on');
   if (!$('#app').classList.contains('navopen')) $('#scrim').classList.remove('on');
   renderTasks(false);
+  if (kept) toast('Changes not saved', () => {
+    kept.pm.forEach(([k, m]) => pendingMentions.set(k, m));
+    const wasId = S.openId, wasV = DR.v;
+    S.openId = kept.id; DR.v = kept.v; saveText();
+    S.openId = wasId; DR.v = wasV;
+    if (wasId) renderDetail();
+  }, 'Save');
 }
 function renderDetail(force) {
-  const t = S.tasks.find((x) => x.id === S.openId);
+  const t0 = S.tasks.find((x) => x.id === S.openId);
   if (!S.openId) return;
-  if (!t) { closeDetail(); return; }
+  if (!t0) { closeDetail(); return; }
+  const t = { ...t0, ...DR.v };
   const ck = $('#dCheck');
   ck.setAttribute('aria-checked', String(!!t.done));
   ck.parentElement.classList.toggle('done', !!t.done);
@@ -1097,25 +1249,40 @@ function renderDetail(force) {
   if (t.done && t.doneAt) meta.push(`finished ${ago(t.doneAt)}`);
   $('#dMeta').textContent = meta.join(' · ');
   ['#dTitle', '#dNotes', '#dSubIn'].forEach((s) => { $(s).readOnly = S.ro; });
+  syncDone();
 }
-function patchOpen(v) { if (S.openId && !S.ro) store.patch('task', S.openId, v); }
+function patchOpen(v) { if (S.openId && !S.ro) { DR.v = { ...DR.v, ...v }; renderDetail(); } }
+function draftDiff() {
+  const t = S.tasks.find((x) => x.id === S.openId);
+  if (!t) return {};
+  const v = {};
+  for (const [k, val] of Object.entries(DR.v)) {
+    let x = val;
+    if (k === 'title') { x = String(val ?? '').replace(/\s+/g, ' ').trim().slice(0, 300); if (!x) continue; }
+    if (k === 'notes') x = String(val ?? '').slice(0, 5000);
+    if (JSON.stringify(x ?? null) !== JSON.stringify(t[k] ?? (k === 'notes' ? '' : null))) v[k] = x;
+  }
+  return v;
+}
+function syncDone() { $('#dHint').hidden = S.ro || !S.openId || !Object.keys(draftDiff()).length; }
 let textTimer = 0;
 function saveText() {
   clearTimeout(textTimer);
-  const t = S.tasks.find((x) => x.id === S.openId); if (!t || S.ro) return;
-  const title = D.title.value.replace(/\s+/g, ' ').trim(), notes = D.notes.value;
-  const v = {};
-  if (title && title !== t.title) v.title = title.slice(0, 300);
-  if (notes !== (t.notes || '')) v.notes = notes.slice(0, 5000);
+  const t = S.tasks.find((x) => x.id === S.openId); if (!t || S.ro) return 0;
+  const v = draftDiff(), title = v.title ?? t.title ?? '', notes = v.notes ?? t.notes ?? '';
+  DR.v = {};
   if (Object.keys(v).length) store.patch('task', t.id, v);
+  if (pendingMentions.size) { const nt = { ...t, ...v }; sendMentions(nt, notes, 'notes'); sendMentions(nt, title, 'title'); }
+  syncDone();
+  return Object.keys(v).length;
 }
-D.title.oninput = D.notes.oninput = () => { clearTimeout(textTimer); textTimer = setTimeout(saveText, 700); };
-D.title.onblur = D.notes.onblur = saveText;
+D.title.oninput = () => { DR.v.title = D.title.value; syncDone(); };
+D.notes.oninput = () => { DR.v.notes = D.notes.value; syncDone(); };
 D.title.onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); D.title.blur(); } };
 D.list.onchange = () => patchOpen({ listId: D.list.value, order: -Date.now() / 1e6 });
 $('#dDue').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; patchOpen({ due: b.dataset.d === 'x' ? null : dayOff(Number(b.dataset.d)) }); };
 D.date.onchange = () => patchOpen({ due: D.date.value || null });
-const openTask = () => S.tasks.find((x) => x.id === S.openId);
+const openTask = () => { const t = S.tasks.find((x) => x.id === S.openId); return t && { ...t, ...DR.v }; };
 $('#dTime').onchange = () => { const v = $('#dTime').value || null; patchOpen({ time: v, ...(v && !openTask()?.due ? { due: v <= nowHM() ? dayOff(1) : today() } : {}) }); };
 $('#dRepeat').onchange = () => { const r = $('#dRepeat').value || null; patchOpen({ repeat: r, ...(r && !openTask()?.due ? { due: today() } : {}) }); };
 $('#dPri').onclick = (e) => { const b = e.target.closest('button'); if (b) patchOpen({ priority: Number(b.dataset.p) }); };
@@ -1128,13 +1295,205 @@ $('#dSubAdd').onsubmit = (e) => {
   $('#dSubIn').value = '';
 };
 $('#dCheck').onclick = (e) => S.openId && toggle(S.openId, e.currentTarget);
-$('#dDelete').onclick = () => S.openId && removeTask(S.openId);
+
 $('#dClose').onclick = closeDetail;
+$('#dDone').onclick = () => { const n = saveText(); closeDetail(); if (n) toast('Saved'); };
+$('#detail').addEventListener('keydown', (e) => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); $('#dDone').click(); } });
+
+/* ---------- notifications panel ---------- */
+const N = { col: null, items: [], open: false, since: Date.now(), seen: new Set() };
+const unread = () => N.items.filter((n) => !n.read).length;
+const taskTitle = (n) => S.tasks.find((t) => t.id === n.taskId)?.title || n.title || 'a task';
+function renderBell() {
+  const n = unread(), badge = $('#bellBadge');
+  badge.hidden = !n; badge.textContent = n > 9 ? '9+' : String(n);
+  $('#bellBtn').setAttribute('aria-label', n ? 'Notifications, ' + n + ' unread' : 'Notifications');
+}
+async function renderNotifs() {
+  renderBell();
+  if (!N.open) return;
+  const list = $('#nlist'), items = N.items.slice(0, 50);
+  $('#nReadAll').hidden = !unread() || S.ro;
+  if (!items.length) { list.innerHTML = '<div class="nempty">No notifications yet. When someone types @ and your name in a task or a note, it shows up here.</div>'; return; }
+  const ps = user ? await user.profiles(items.map((n) => n.from).filter(Boolean)) : {};
+  if (!N.open) return;
+  list.replaceChildren(...items.map((n) => {
+    const p = ps[n.from], b = document.createElement('button');
+    b.className = 'nitem' + (n.read ? ' read' : '');
+    b.innerHTML = '<img alt=""><span class="nt"><strong class="nf"></strong><span class="nv"></span><strong class="ntt"></strong><span class="ns"></span><span class="nw"></span></span><i class="ud" aria-hidden="true"></i>';
+    const img = b.querySelector('img'); if (p?.avatarUrl) img.src = p.avatarUrl; else img.hidden = true;
+    b.querySelector('.nf').textContent = p?.name || 'Someone';
+    b.querySelector('.nv').textContent = n.where === 'note' ? ' mentioned you in a note on ' : ' mentioned you in ';
+    b.querySelector('.ntt').textContent = taskTitle(n);
+    b.querySelector('.ns').textContent = n.snippet || '';
+    b.querySelector('.ns').hidden = !n.snippet;
+    b.querySelector('.nw').textContent = ago(n.createdAt) + (n.read ? '' : ' · new');
+    b.onclick = () => openNotif(n);
+    return b;
+  }));
+}
+const markRead = (n) => { if (!n.read && !S.ro && N.col) N.col.doc(n.id).update({ read: true }).catch(() => {}); };
+function openNotif(n) {
+  markRead(n);
+  closeNotifs();
+  const t = S.tasks.find((x) => x.id === n.taskId);
+  if (!t) { toast('That task has been deleted.'); return; }
+  if (S.view !== 'list:' + listOf(t)) go('list:' + listOf(t));
+  openDetail(t.id);
+}
+function openNotifs() { N.open = true; $('#npanel').hidden = false; $('#bellBtn').setAttribute('aria-expanded', 'true'); closeNav(); renderNotifs(); }
+function closeNotifs() { if (!N.open) return; N.open = false; $('#npanel').hidden = true; $('#bellBtn').setAttribute('aria-expanded', 'false'); }
+$('#bellBtn').onclick = () => (N.open ? closeNotifs() : openNotifs());
+$('#nClose').onclick = () => { closeNotifs(); $('#bellBtn').focus({ preventScroll: true }); };
+$('#nReadAll').onclick = () => N.items.forEach(markRead);
+document.addEventListener('pointerdown', (e) => { if (N.open && !e.target.closest('#npanel,#bellBtn')) closeNotifs(); });
+async function announce(list) {
+  const ps = user ? await user.profiles(list.map((n) => n.from).filter(Boolean)) : {};
+  for (const n of list) {
+    const msg = (ps[n.from]?.name || 'Someone') + (n.where === 'note' ? ' mentioned you in a note on “' : ' mentioned you in “') + taskTitle(n).slice(0, 60) + '”';
+    toast(msg);
+    if (remindTimer) desktop?.notification?.show({ body: msg.slice(0, 300) }).catch(() => {});
+  }
+  sound('step');
+}
+function watchNotifs(db) {
+  if (!S.me) return;
+  N.col = db.collection('notifications');
+  $('#bellBtn').hidden = false;
+  N.col.where('to', '==', S.me).onSnapshot((snap) => {
+    const fresh = [];
+    for (const ch of snap.docChanges()) {
+      if (ch.type !== 'added' || N.seen.has(ch.doc.id)) continue;
+      N.seen.add(ch.doc.id);
+      const d = ch.doc.data();
+      if (!d.read && (d.createdAt ?? 0) > N.since) fresh.push(d);
+    }
+    N.items = snap.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => (b.createdAt ?? 0) - (a.createdAt ?? 0));
+    renderNotifs();
+    if (fresh.length) announce(fresh);
+  }, () => { $('#bellBtn').hidden = true; });
+}
+
+/* ---------- @mentions in task titles, quick add and notes ---------- */
+const M = { open: false, q: '', start: 0, hits: [], idx: 0, seq: 0, field: null };
+const pendingMentions = new Map();
+const MFIELDS = { notes: D.notes, title: D.title, add: $('#newTask') };
+const srcOf = (el) => Object.keys(MFIELDS).find((k) => MFIELDS[k] === el);
+function knownPeople() {
+  const s = new Set();
+  for (const t of S.tasks) { if (t.createdBy) s.add(t.createdBy); if (t.doneBy) s.add(t.doneBy); }
+  for (const l of S.lists) if (l.createdBy) s.add(l.createdBy);
+  for (const n of N.items) if (n.from) s.add(n.from);
+  s.delete(S.me);
+  return [...s];
+}
+function mentionAt(el) {
+  const pos = el.selectionStart;
+  if (pos == null || pos !== el.selectionEnd) return null;
+  const m = el.value.slice(0, pos).match(/(^|\s)@([^\s@]{0,30})$/);
+  return m ? { q: m[2], start: pos - m[2].length - 1 } : null;
+}
+async function updateMentions(e) {
+  const el = e.currentTarget;
+  if (el === MFIELDS.add && !el.value.trim()) for (const [k, m] of pendingMentions) if (m.src === 'add') pendingMentions.delete(k);
+  const at = N.col && user && !S.ro ? mentionAt(el) : null;
+  if (!at) { if (M.field === el) closeMentions(); return; }
+  M.field = el; M.q = at.q; M.start = at.start;
+  const seq = ++M.seq, q = at.q.toLowerCase();
+  const [known, found] = await Promise.all([user.profiles(knownPeople()), user.search(at.q)]);
+  if (seq !== M.seq) return;
+  const hits = new Map();
+  for (const p of Object.values(known)) {
+    const nm = (p.name || '').toLowerCase();
+    if (nm && !p.isMe && (nm.startsWith(q) || nm.split(/\s+/).some((w) => w.startsWith(q)))) hits.set(p.id, p);
+  }
+  for (const p of found) if (p.name && !p.isMe) hits.set(p.id, p);
+  M.hits = [...hits.values()].slice(0, 6); M.idx = 0; M.open = true;
+  renderMentions();
+}
+function placeMentions() {
+  const box = $('#mMenu'), el = M.field;
+  if (!el || box.hidden) return;
+  const z = curZoom(), r = (el.closest('.add') || el).getBoundingClientRect();
+  const w = Math.max(220, Math.min(r.width, 360));
+  box.style.width = w / z + 'px';
+  box.style.left = Math.max(8, Math.min(r.left, innerWidth - w - 8)) / z + 'px';
+  const h = box.offsetHeight * z;
+  const below = r.bottom + 6 + h <= innerHeight - 8 || r.top - 6 - h < 8;
+  box.style.top = (below ? r.bottom + 6 : r.top - 6 - h) / z + 'px';
+}
+function renderMentions() {
+  const box = $('#mMenu');
+  box.hidden = !M.open;
+  if (!M.open) return;
+  if (!M.hits.length) {
+    box.innerHTML = '<div class="mnone"></div>';
+    box.firstChild.textContent = M.q ? 'No one found for “' + M.q + '”' : 'Type a name';
+    M.field?.removeAttribute('aria-activedescendant');
+    placeMentions();
+    return;
+  }
+  box.replaceChildren(...M.hits.map((p, i) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'mopt'; b.id = 'mopt' + i; b.tabIndex = -1;
+    b.setAttribute('role', 'option'); b.setAttribute('aria-selected', String(i === M.idx));
+    b.innerHTML = '<img alt=""><span></span>';
+    b.querySelector('img').src = p.avatarUrl; b.querySelector('span').textContent = p.name;
+    b.onpointerdown = (e) => { e.preventDefault(); e.stopPropagation(); pickMention(i); };
+    return b;
+  }));
+  M.field?.setAttribute('aria-activedescendant', 'mopt' + M.idx);
+  placeMentions();
+}
+function closeMentions() {
+  M.open = false; M.seq++;
+  $('#mMenu').hidden = true;
+  M.field?.removeAttribute('aria-activedescendant');
+  M.field = null;
+}
+function pickMention(i) {
+  const p = M.hits[i], el = M.field;
+  if (!p || !el) return;
+  const src = srcOf(el), pos = el.selectionStart, ins = '@' + p.name + ' ';
+  el.value = el.value.slice(0, M.start) + ins + el.value.slice(pos);
+  const caret = M.start + ins.length;
+  el.setSelectionRange(caret, caret);
+  pendingMentions.set(src + ':' + p.id, { id: p.id, name: p.name, src, taskId: src === 'add' ? null : S.openId });
+  closeMentions(); el.focus();
+  el.dispatchEvent(new Event('input', { bubbles: true }));
+}
+function sendMentions(t, text, src) {
+  for (const [key, m] of pendingMentions) {
+    if (m.src !== src || (src !== 'add' && m.taskId !== t.id)) continue;
+    pendingMentions.delete(key);
+    const at = text.indexOf('@' + m.name);
+    if (at < 0 || !N.col || m.id === S.me) continue;
+    const snippet = src === 'notes' ? text.slice(Math.max(0, at - 40), at + 120).replace(/\s+/g, ' ').trim().slice(0, 160) : '';
+    N.col.add({ to: m.id, from: S.me, kind: 'mention', where: src === 'notes' ? 'note' : 'task', taskId: t.id, title: (t.title || '').slice(0, 120), snippet, createdAt: Date.now(), read: false })
+      .then(() => toast(m.name + ' will get a notification'))
+      .catch(writeFailed);
+  }
+}
+for (const el of Object.values(MFIELDS)) {
+  el.setAttribute('aria-controls', 'mMenu');
+  el.addEventListener('input', updateMentions);
+  el.addEventListener('click', updateMentions);
+  el.addEventListener('blur', () => setTimeout(() => { if (M.field === el && document.activeElement !== el) closeMentions(); }, 120));
+  el.addEventListener('keydown', (e) => {
+    if (!M.open || M.field !== el) return;
+    if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && M.hits.length) { e.preventDefault(); e.stopImmediatePropagation(); M.idx = (M.idx + (e.key === 'ArrowDown' ? 1 : -1) + M.hits.length) % M.hits.length; renderMentions(); }
+    else if ((e.key === 'Enter' || e.key === 'Tab') && M.hits.length) { e.preventDefault(); e.stopImmediatePropagation(); pickMention(M.idx); }
+    else if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); closeMentions(); }
+  }, true);
+}
+addEventListener('resize', placeMentions);
+$('#main').addEventListener('scroll', placeMentions);
+$('#detail').addEventListener('scroll', placeMentions);
 
 /* ---------- gestures: click to open, drag to reorder, swipe to delete ---------- */
 function bindGestures(el, id) {
   el.addEventListener('pointerdown', (e) => {
-    if (e.button > 0 || e.target.closest('.check')) return;
+    if (e.button > 0 || e.target.closest('.check,.scheck,.tdel')) return;
     const sx = e.clientX, sy = e.clientY, canDrag = el.parentElement?.dataset.drag === '1' && !S.ro;
     let mode = null, dx = 0, dy = 0, list = null, slots = null, idx = 0;
     const move = (ev) => {
@@ -1150,9 +1509,9 @@ function bindGestures(el, id) {
         }
         if (mode === 'swipe') el.querySelector('.trash').style.opacity = '1';
       }
-      if (mode === 'swipe') el.style.transform = `translateX(${Math.min(0, dx)}px)`;
+      if (mode === 'swipe') el.style.transform = `translateX(${Math.min(0, dx) / curZoom()}px)`;
       if (mode === 'drag') {
-        el.style.transform = `translateY(${dy}px) scale(1.02)`;
+        el.style.transform = `translateY(${dy / curZoom()}px) scale(1.02)`;
         const y = slots[idx] + dy, h = el.offsetHeight + 8;
         let to = slots.findIndex((s) => y < s); if (to < 0) to = slots.length - 1;
         list.forEach((r, i) => {
@@ -1216,11 +1575,15 @@ $('#sound').onchange = (e) => { S.sound = e.target.checked; pref('sound', S.soun
 /* ---------- navigation drawer and keyboard ---------- */
 const closeNav = () => { $('#app').classList.remove('navopen'); $('#menuBtn').setAttribute('aria-expanded', 'false'); if (!S.openId) $('#scrim').classList.remove('on'); };
 const openNav = () => { $('#app').classList.add('navopen'); $('#menuBtn').setAttribute('aria-expanded', 'true'); $('#scrim').classList.add('on'); };
-$('#menuBtn').onclick = () => ($('#app').classList.contains('navopen') ? closeNav() : openNav());
-$('#navClose').onclick = () => { closeNav(); $('#menuBtn').focus({ preventScroll: true }); };
+const isWide = () => innerWidth > 820;
+const sideOff = () => $('#app').classList.contains('sideoff');
+const setSide = (off) => { $('#app').classList.toggle('sideoff', off); pref('sideoff', off ? '1' : '0'); if (isWide()) $('#menuBtn').setAttribute('aria-expanded', String(!off)); };
+if (pref('sideoff') === '1') $('#app').classList.add('sideoff');
+$('#menuBtn').onclick = () => (isWide() ? setSide(!sideOff()) : $('#app').classList.contains('navopen') ? closeNav() : openNav());
+$('#navClose').onclick = () => { if (isWide()) setSide(true); else closeNav(); $('#menuBtn').focus({ preventScroll: true }); };
 let edge = null;
 document.addEventListener('pointerdown', (e) => {
-  if (innerWidth > 820) return;
+  if (innerWidth > 820 || floating) return;
   const open = $('#app').classList.contains('navopen');
   if ((!open && e.clientX <= 28 && !S.openId) || (open && e.target.closest('#side'))) edge = { x: e.clientX, y: e.clientY, open };
 });
@@ -1233,6 +1596,89 @@ document.addEventListener('pointermove', (e) => {
 });
 document.addEventListener('pointerup', () => { edge = null; });
 $('#scrim').onclick = () => { closeNav(); closeDetail(); };
+/* ---------- delete several lists ---------- */
+S.delSel = new Set(); S.delMode = false; S.listDrag = false;
+function setDelMode(on) {
+  if (on && !S.lists.length) { toast('No lists to delete yet'); return; }
+  S.delMode = on; S.delSel = new Set(); $('#delGo').dataset.armed = ''; renderSide();
+}
+function syncDelBar() {
+  $('#delbar').hidden = !S.delMode;
+  $('#delMode').setAttribute('aria-pressed', String(S.delMode));
+  if (!S.delMode) return;
+  for (const id of [...S.delSel]) if (!listById(id)) S.delSel.delete(id);
+  const n = S.delSel.size, all = S.lists.length, sa = $('#selAll'), g = $('#delGo');
+  sa.checked = n > 0 && n === all; sa.indeterminate = n > 0 && n < all;
+  g.disabled = !n;
+  if (g.dataset.armed !== '1') g.textContent = n ? `Delete ${n} list${n === 1 ? '' : 's'}` : 'Delete';
+}
+$('#delMode').onclick = () => setDelMode(!S.delMode);
+$('#delCancel').onclick = () => setDelMode(false);
+$('#selAll').onchange = (e) => { S.delSel = e.target.checked ? new Set(S.lists.map((l) => l.id)) : new Set(); $('#delGo').dataset.armed = ''; renderSide(); };
+$('#delGo').onclick = () => {
+  const ids = [...S.delSel].filter((id) => listById(id)), btn = $('#delGo');
+  if (!ids.length || S.ro) return;
+  const n = ids.length, many = n === 1 ? '' : 's';
+  if (btn.dataset.armed !== '1') { btn.dataset.armed = '1'; btn.textContent = `Delete ${n} list${many} and their tasks?`; return; }
+  const lists = ids.map((id) => { const { id: _i, ...d } = listById(id); return [id, d]; });
+  const tasks = S.tasks.filter((t) => ids.includes(t.listId)).map(({ id, ...d }) => [id, d]);
+  if (ids.includes(S.view.slice(5))) go('list:inbox');
+  setDelMode(false);
+  tasks.forEach(([id]) => store.del('task', id));
+  ids.forEach((id) => store.del('list', id));
+  toast(`Deleted ${n} list${many}`, () => { lists.forEach(([id, d]) => store.put('list', id, d)); tasks.forEach(([id, d]) => store.put('task', id, d)); });
+};
+/* ---------- drag lists to reorder ---------- */
+function bindListDrag(b) {
+  b.addEventListener('pointerdown', (e) => {
+    if (e.button > 0 || S.ro || S.delMode) return;
+    const sy = e.clientY;
+    let on = false, rows = null, idx = 0, slots = null, to = 0;
+    const move = (ev) => {
+      const dy = ev.clientY - sy;
+      if (!on) {
+        if (Math.abs(dy) < 6) return;
+        on = true; S.listDrag = true;
+        try { b.setPointerCapture(ev.pointerId); } catch {}
+        rows = [...$('#lists').children]; idx = to = rows.indexOf(b);
+        slots = rows.map((r) => { const q = r.getBoundingClientRect(); return q.top + q.height / 2; });
+        b.classList.add('ldrag');
+      }
+      b.style.transform = `translateY(${dy / curZoom()}px)`;
+      const y = slots[idx] + dy, h = b.offsetHeight;
+      to = slots.findIndex((s) => y < s); if (to < 0) to = slots.length - 1;
+      rows.forEach((r, i) => {
+        if (r === b) return;
+        r.style.transition = 'transform .2s cubic-bezier(.2,.9,.25,1.1)';
+        r.style.transform = i > idx && i <= to ? `translateY(${-h}px)` : i < idx && i >= to ? `translateY(${h}px)` : '';
+      });
+    };
+    const up = () => {
+      b.removeEventListener('pointermove', move); b.removeEventListener('pointerup', up); b.removeEventListener('pointercancel', up);
+      if (!on) return;
+      b._noclick = true; setTimeout(() => { b._noclick = false; }, 60);
+      rows.forEach((r) => { r.style.transition = ''; r.style.transform = ''; });
+      b.classList.remove('ldrag'); S.listDrag = false;
+      if (to !== idx) {
+        const ord = sortedLists(), moved = ord.splice(idx, 1)[0];
+        ord.splice(to, 0, moved);
+        ord.forEach((l, i) => { if ((l.order ?? 0) !== i + 1) { l.order = i + 1; store.patch('list', l.id, { order: i + 1 }); } });
+      }
+      renderSide();
+    };
+    b.addEventListener('pointermove', move); b.addEventListener('pointerup', up); b.addEventListener('pointercancel', up);
+  });
+}
+/* floating widget: everything inside scales with the window (400 x 520 = 100%) */
+function fitZoom() {
+  const z = root.classList.contains('widget') ? Math.min(1.8, Math.max(0.55, Math.min(innerWidth / 400, innerHeight / 520))) : 1;
+  const was = curZoom();
+  root.style.zoom = Math.abs(z - 1) < 0.01 ? '' : z.toFixed(3);
+  if (Math.abs(was - curZoom()) > 0.001) sizeFx();
+}
+addEventListener('resize', fitZoom);
+
+addEventListener('resize', () => { if (isWide() && $('#app').classList.contains('navopen')) closeNav(); });
 $('#newList').onclick = createList;
 $('#q').oninput = (e) => { S.q = e.target.value.trim(); renderHead(); renderTasks(true); renderSide(); };
 $('#add').onsubmit = (e) => { e.preventDefault(); const i = $('#newTask'); addTask(i.value); i.value = ''; $('#add').classList.remove('has'); renderChips(); };
@@ -1240,17 +1686,124 @@ $('#newTask').oninput = (e) => { $('#add').classList.toggle('has', !!e.target.va
 document.addEventListener('keydown', (e) => {
   const typing = e.target.closest('input,textarea,select,[contenteditable]');
   if (e.key === 'Escape') {
-    if ($('#themes').classList.contains('on')) $('#themes').classList.remove('on');
+    if (N.open) closeNotifs();
+    else if ($('#themes').classList.contains('on')) $('#themes').classList.remove('on');
     else if (S.openId) closeDetail();
     else if (typing) e.target.blur();
     closeNav(); return;
   }
   if (typing || e.ctrlKey || e.metaKey || e.altKey) return;
   if (e.key === 'n' || e.key === 'N') { e.preventDefault(); $('#newTask').focus(); }
-  if (e.key === '/') { e.preventDefault(); if (innerWidth <= 820) $('#menuBtn').click(); $('#q').focus(); }
+  if (e.key === '/') { e.preventDefault(); if (!isWide()) openNav(); else if (sideOff()) setSide(false); $('#q').focus(); }
 });
 setInterval(() => { if (!document.hidden && S.ready) renderSide(); }, 60000);
 render(false);
+
+/* ---------- voice input and Claude tidy ---------- */
+const inp = $('#newTask'), micB = $('#mic'), tidyB = $('#tidy');
+let dict = null, sampler = null, dictBase = '', dictText = '', heard = false, tidyBusy = false, osName = '';
+const syncAdd = () => {
+  $('#add').classList.toggle('has', !!inp.value.trim()); renderChips();
+  tidyB.hidden = !sampler || S.ro || (!tidyBusy && inp.value.trim().split(/\s+/).filter(Boolean).length < 3);
+};
+inp.addEventListener('input', syncAdd);
+$('#add').addEventListener('submit', (e) => {
+  if (dict?.active()) { e.preventDefault(); e.stopImmediatePropagation(); dict.stop().catch(() => {}); return; }
+  setTimeout(syncAdd, 0);
+}, true);
+const joined = () => `${dictBase} ${dictText}`.replace(/\s+/g, ' ').trim();
+function micTip() {
+  inp.focus();
+  toast(osName === 'win32' ? 'Press Windows + H to speak your task into the box.' : osName === 'darwin' ? 'Press Fn twice (or the mic key) to speak your task into the box.' : 'Voice input is not available here.');
+}
+/* In the installed app on Windows, the mic presses Windows + H for you: Windows voice typing starts listening straight into the box. */
+const u16 = (s) => btoa(Array.from(s, (c) => String.fromCharCode(c.charCodeAt(0) & 255, c.charCodeAt(0) >> 8)).join(''));
+const WIN_H = u16("Add-Type -Name K -Namespace W -MemberDefinition '[DllImport(\"user32.dll\")] public static extern void keybd_event(byte b, byte s, uint f, UIntPtr e);'\n[W.K]::keybd_event(0x5B,0,0,[UIntPtr]::Zero); [W.K]::keybd_event(0x48,0,0,[UIntPtr]::Zero); Start-Sleep -Milliseconds 40; [W.K]::keybd_event(0x48,0,2,[UIntPtr]::Zero); [W.K]::keybd_event(0x5B,0,2,[UIntPtr]::Zero)");
+let voiceUntil = 0, voiceTimer = 0, voiceStart = '';
+inp.addEventListener('input', () => {
+  if (Date.now() > voiceUntil) return;
+  clearTimeout(voiceTimer);
+  voiceTimer = setTimeout(() => { if (inp.value.trim() !== voiceStart) { voiceUntil = 0; micB.classList.remove('on'); tidy(true); } }, 2500);
+});
+async function winVoice() {
+  inp.focus();
+  let st = await desktop.permissions.state('full-access').catch(() => 'unavailable');
+  if (st === 'prompt') st = (await desktop.permissions.request(['full-access']).catch(() => ({})))['full-access'];
+  if (st !== 'granted') return micTip();
+  inp.focus();
+  voiceStart = inp.value.trim(); voiceUntil = Date.now() + 90000;
+  micB.classList.add('on'); setTimeout(() => micB.classList.remove('on'), 10000);
+  const p = desktop.childProcess.spawn('powershell.exe', ['-NoProfile', '-NonInteractive', '-WindowStyle', 'Hidden', '-EncodedCommand', WIN_H]);
+  p.on('error', () => { voiceUntil = 0; micB.classList.remove('on'); micTip(); });
+}
+micB.onclick = () => {
+  if (!dict && osName === 'win32' && desktop?.childProcess) { winVoice(); return; }
+  if (!dict) return micTip();
+  if (dict.active()) { dict.stop().catch(() => {}); return; }
+  dictBase = inp.value.trim(); dictText = ''; heard = false;
+  dict.start().catch((e) => {
+    if (e?.code === 'not_granted') toast('The microphone is off for SyncList. Turn it on in its Permissions.');
+    else if (e?.code === 'unavailable') { dict = null; micTip(); }
+    else if (e?.code === 'rate_limited' || e?.code === 'upstream_error') toast('Could not start listening. Try again.');
+  });
+};
+function wireDictation() {
+  dict.onPartial(({ text }) => { inp.value = `${joined()} ${text}`.trim(); inp.classList.toggle('partial', !!text); syncAdd(); });
+  dict.onFinal(({ text }) => { dictText += text; if (text.trim()) heard = true; inp.value = joined(); inp.classList.remove('partial'); syncAdd(); });
+  dict.onState(({ state, reason }) => {
+    const on = state !== 'idle';
+    micB.classList.toggle('on', on); micB.setAttribute('aria-pressed', String(on));
+    micB.setAttribute('aria-label', on ? 'Stop listening' : 'Speak a task'); micB.title = on ? 'Stop listening' : 'Speak a task';
+    if (on) return;
+    inp.classList.remove('partial'); inp.value = joined(); syncAdd(); inp.focus();
+    if (reason === 'rate_limited' || reason === 'upstream_error') toast('Listening stopped. Try again.');
+    if (heard && sampler) tidy(true);
+    heard = false;
+  });
+}
+async function tidy(auto) {
+  const raw = inp.value.trim();
+  if (!sampler || !raw || tidyBusy || S.ro) return;
+  tidyBusy = true; tidyB.classList.add('busy'); tidyB.disabled = true; syncAdd();
+  const lists = sortedLists().map((l) => (l.name || '').trim()).filter(Boolean);
+  const prompt = [
+    'Rewrite a spoken or typed to-do into one short, clear task line for a to-do app.',
+    'Rules:',
+    '- Start with a verb (Call, Send, Review, Buy). Keep every name, number and specific detail. Drop filler, repetition and phrases like "I need to", "remind me to", "umm".',
+    '- Fix spelling and grammar. Aim for under 12 words. If the input is Hinglish or Hindi, write clear English.',
+    '- If the input says when, end the line with ONLY these forms: today, tonight, tomorrow, next week, in N days, a weekday (monday to sunday), or a date like 12 dec; and a time like 5pm or 5:30pm.',
+    '- If it repeats, add one of: daily, weekdays, weekly, monthly.',
+    '- Add !1 only if clearly urgent or high priority, !2 for medium, !3 for low; otherwise no priority.',
+    `- If it clearly belongs to one of these lists, add #name with spaces as hyphens: ${lists.length ? lists.join(', ') : '(no lists)'}.`,
+    '- Never invent dates, times, people or details that were not said.',
+    `Today is ${new Date().toDateString()}.`,
+    'Reply as JSON only: {"line": "<the task line>"}',
+    `Input: ${JSON.stringify(raw)}`,
+  ].join('\n');
+  try {
+    const r = await sampler.json(prompt, { modelTier: 'quick' });
+    const line = String(r?.line ?? '').replace(/\s+/g, ' ').trim().slice(0, 300);
+    if (line && line !== raw && inp.value.trim() === raw) {
+      inp.value = line; inp.focus();
+      toast('Tidied by Claude', () => { inp.value = raw; syncAdd(); inp.focus(); });
+    } else if (!auto && line === raw) toast('Already looks good');
+  } catch (e) {
+    if (e?.code === 'not_granted') { sampler = null; toast('Tidy with Claude is off for SyncList.'); }
+    else if (!auto) toast('Could not tidy that. Try again.');
+  } finally {
+    tidyBusy = false; tidyB.classList.remove('busy'); tidyB.disabled = false; syncAdd();
+  }
+}
+tidyB.onclick = () => tidy(false);
+(async () => {
+  const [dc, sp, dk] = await Promise.all([use('dictation'), use('sample'), use('desktop')]);
+  sampler = sp && typeof sp.json === 'function' ? sp : null;
+  try { osName = (await dk?.os?.platform?.()) || ''; } catch {}
+  if (!osName) osName = /Windows/.test(navigator.userAgent) ? 'win32' : /Mac/.test(navigator.userAgent) ? 'darwin' : '';
+  if (dc) { dict = dc; wireDictation(); }
+  micB.hidden = S.ro || (!dict && !osName);
+  syncAdd();
+})();
 
 /* ---------- connect ---------- */
 (async () => {
@@ -1261,6 +1814,7 @@ render(false);
   store = db ? dbStore(db) : localStore();
   if (db && (await user?.can('data.write')) === false) { S.ro = true; root.classList.add('ro'); }
   if (!db) $('#status').textContent = 'On this device only';
+  if (db && S.me) { watchNotifs(db); D.notes.placeholder = 'Links, details, anything useful. Type @ to mention someone.'; $('#tips').insertAdjacentHTML('beforeend', ' <kbd>@</kbd> mentions someone.'); }
   let gotL = false, gotT = false;
   const timer = setTimeout(() => { if (!S.ready) { S.ready = true; $('#status').textContent = 'Can’t reach saved lists yet'; render(false); } }, 10000);
   const settle = (meta) => {
@@ -1287,15 +1841,16 @@ function drawIcon(size = 256) {
   return c.toDataURL('image/png');
 }
 let pinned = pref('pinned') !== '0', trayOn = false, floating = pref('floating') === '1';
-const FLOAT_OPTS = () => ({ frame: false, transparent: true, alwaysOnTop: pinned, hasShadow: false, resizable: true, minWidth: 340, minHeight: 420, dragHeight: 0 });
+const FLOAT_OPTS = () => ({ frame: false, transparent: true, alwaysOnTop: pinned, hasShadow: false, resizable: true, minWidth: 240, minHeight: 200, dragHeight: 0 });
 async function applyWindow() {
   root.classList.toggle('widget', floating);
+  fitZoom();
   $('#pin').hidden = !floating; $('#pin').setAttribute('aria-pressed', String(pinned));
   $('#dock').hidden = !floating;
   const want = floating ? FLOAT_OPTS() : {};
   const cur = await desktop.window.getOptions().catch(() => null);
   const saved = cur?.options || {};
-  const keys = ['frame', 'transparent', 'alwaysOnTop'];
+  const keys = ['frame', 'transparent', 'alwaysOnTop', 'minWidth', 'minHeight'];
   const same = cur && keys.every((k) => saved[k] === want[k]);
   let last = 0; try { last = Number(sessionStorage.getItem('sl.applied') || 0); } catch {}
   if (same || Date.now() - last < 4000) return;
@@ -1350,6 +1905,61 @@ function checkReminders() {
 }
 function startReminders() { if (remindTimer) return; checkReminders(); remindTimer = setInterval(checkReminders, 30000); }
 $('#pin').onclick = togglePin;
+/* move the floating widget by dragging any empty area (sidebar open or closed) */
+const NODRAG = 'button,input,textarea,select,a,label,[contenteditable],.task,.nav,.add,.detail,.rz,.pop,.modal,.toast,.npanel,h1.editable';
+let wdrag = null, wNext = null, wBusy = false, wJust = false;
+const wPush = () => {
+  if (wBusy || !wNext) return;
+  const n = wNext; wNext = null; wBusy = true;
+  desktop.window.setBounds(n).catch(() => {}).finally(() => { wBusy = false; wPush(); });
+};
+document.addEventListener('pointerdown', async (e) => {
+  if (!floating || !desktop?.window || e.button > 0 || e.target.closest(NODRAG)) return;
+  e.preventDefault();
+  const d = { sx: e.screenX, sy: e.screenY, b: null, moved: false, el: e.target, pid: e.pointerId };
+  wdrag = d;
+  d.b = await desktop.window.getBounds().catch(() => null);
+});
+document.addEventListener('pointermove', (e) => {
+  const d = wdrag;
+  if (!d?.b) return;
+  const dx = e.screenX - d.sx, dy = e.screenY - d.sy;
+  if (!d.moved) { if (Math.hypot(dx, dy) < 4) return; d.moved = true; try { d.el.setPointerCapture(d.pid); } catch {} }
+  wNext = { x: Math.round(d.b.x + dx), y: Math.round(d.b.y + dy) }; wPush();
+});
+const wEnd = () => { if (wdrag?.moved) { wJust = true; setTimeout(() => { wJust = false; }, 0); } wdrag = null; };
+document.addEventListener('pointerup', wEnd); document.addEventListener('pointercancel', wEnd);
+document.addEventListener('click', (e) => { if (wJust) { e.stopPropagation(); e.preventDefault(); } }, true);
+/* resize the frameless widget from any corner or edge */
+let rz = null, rzNext = null, rzBusy = false;
+const rzPush = () => {
+  if (rzBusy || !rzNext) return;
+  const n = rzNext; rzNext = null; rzBusy = true;
+  desktop.window.setBounds(n).catch(() => {}).finally(() => { rzBusy = false; rzPush(); });
+};
+document.querySelectorAll('.rz').forEach((h) => {
+  h.addEventListener('pointerdown', async (e) => {
+    if (!floating || !desktop?.window || e.button > 0) return;
+    e.preventDefault(); e.stopPropagation();
+    try { h.setPointerCapture(e.pointerId); } catch {}
+    const sx = e.screenX, sy = e.screenY;
+    const b = await desktop.window.getBounds().catch(() => null);
+    if (b) rz = { d: h.dataset.d, sx, sy, b };
+  });
+  h.addEventListener('pointermove', (e) => {
+    if (!rz) return;
+    const { d, sx, sy, b } = rz, dx = e.screenX - sx, dy = e.screenY - sy;
+    let x = b.x, y = b.y, w = b.width, ht = b.height;
+    if (d.includes('e')) w = Math.max(240, b.width + dx);
+    if (d.includes('s')) ht = Math.max(200, b.height + dy);
+    if (d.includes('w')) { w = Math.max(240, b.width - dx); x = b.x + b.width - w; }
+    if (d.includes('n')) { ht = Math.max(200, b.height - dy); y = b.y + b.height - ht; }
+    rzNext = { x: Math.round(x), y: Math.round(y), width: Math.round(w), height: Math.round(ht) };
+    rzPush();
+  });
+  const end = (e) => { rz = null; try { h.releasePointerCapture(e.pointerId); } catch {} };
+  h.addEventListener('pointerup', end); h.addEventListener('pointercancel', end);
+});
 (async () => {
   desktop = await use('desktop');
   if (!desktop?.window) {
