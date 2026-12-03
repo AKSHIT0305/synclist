@@ -53,3 +53,21 @@ export function useNote(taskId: string | null): LocalNote | null | undefined {
     [db, taskId],
   );
 }
+
+export type StepCount = { done: number; total: number };
+
+/** Step progress per task, for the "2/5" chip on each row. One query for the whole screen. */
+export function useStepCounts(): Map<string, StepCount> | undefined {
+  const { db } = useDb();
+  return useLiveQuery(async () => {
+    const counts = new Map<string, StepCount>();
+    for (const s of await db.task_steps.toArray()) {
+      if (s.deleted_at) continue;
+      const c = counts.get(s.task_id) ?? { done: 0, total: 0 };
+      c.total++;
+      if (s.is_done) c.done++;
+      counts.set(s.task_id, c);
+    }
+    return counts;
+  }, [db]);
+}

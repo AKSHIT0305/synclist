@@ -7,21 +7,25 @@ import { SignInPage } from '@/features/auth/SignInPage';
 import { useAuthBootstrap } from '@/features/auth/useAuthBootstrap';
 import { useAuthRoute } from '@/features/auth/useAuthRoute';
 import { useDeepLinkAuth } from '@/features/auth/useDeepLinkAuth';
-import { ListsHomePage } from '@/features/lists/ListsHomePage';
 import { ProfileSetupPage } from '@/features/profile/ProfileSetupPage';
 import { useMyProfile } from '@/features/profile/useMyProfile';
 import { SettingsPage } from '@/features/settings/SettingsPage';
 import { ProfileErrorPage } from '@/features/system/ErrorPages';
+import { homeRoutes } from '@/features/tasks/ui/routes';
 import type { Env } from '@/lib/env';
 import { queryClient } from '@/lib/queryClient';
 import { LoadingScreen } from '@/ui/CenteredPage';
+import { MotionProvider } from '@/ui/motion';
+import { useSystemThemeSync } from '@/ui/theme';
 
 export function App({ env }: { env: Env }) {
   return (
     <QueryClientProvider client={queryClient}>
-      <BrowserRouter>
-        <RootNavigator env={env} />
-      </BrowserRouter>
+      <MotionProvider>
+        <BrowserRouter>
+          <RootNavigator env={env} />
+        </BrowserRouter>
+      </MotionProvider>
     </QueryClientProvider>
   );
 }
@@ -29,6 +33,7 @@ export function App({ env }: { env: Env }) {
 function RootNavigator({ env }: { env: Env }) {
   useAuthBootstrap();
   useDeepLinkAuth();
+  useSystemThemeSync();
   const route = useAuthRoute();
   const profileQuery = useMyProfile();
   const { pathname } = useLocation();
@@ -40,7 +45,6 @@ function RootNavigator({ env }: { env: Env }) {
   const redirect = redirectFor(route, pathname);
   if (redirect) return <Navigate to={redirect} replace />;
 
-  const profile = profileQuery.data;
   return (
     <Routes>
       {route === 'sign-in' && (
@@ -49,15 +53,7 @@ function RootNavigator({ env }: { env: Env }) {
       {route === 'profile' && <Route path="/welcome" element={<ProfileSetupPage />} />}
       {route === 'home' && (
         <>
-          <Route
-            path="/"
-            element={
-              <ListsHomePage
-                lists={[]}
-                me={{ name: profile?.display_name ?? '', avatarUrl: profile?.avatar_url ?? null }}
-              />
-            }
-          />
+          {homeRoutes()}
           <Route path="/settings" element={<SettingsPage />} />
         </>
       )}
