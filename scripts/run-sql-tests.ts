@@ -6,17 +6,41 @@
  *
  *   npm run test:rls            # all files
  *   npm run test:rls -- 02      # only files whose name contains "02"
+ *
+ * Local migrations that the database has not applied yet ("pending") are run inside each test's
+ * transaction first, so a new migration is tested before `npm run db:push` and is rolled back
+ * with everything else.
  */
 import 'dotenv/config';
 
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 import { Client, type QueryResult } from 'pg';
 
 import { summariseTap, type TapSummary } from './tap';
 
-const TEST_DIR = join(__dirname, '..', 'supabase', 'tests');
+// The package is an ES module, so there is no __dirname.
+const ROOT = fileURLToPath(new URL('..', import.meta.url));
+const TEST_DIR = join(ROOT, 'supabase', 'tests');
+const MIGRATIONS_DIR = join(ROOT, 'supabase', 'migrations');
+
+/** Local migration files whose version is not in the database's migration history yet. */
+async function pendingMigrations(client: Client): Promise<{ file: string; sql: string }[]> {
+  const applied = new Set(
+    (
+      await client.query<{ version: string }>(
+        'select version from supabase_migrations.schema_migrations',
+      )
+    ).rows.map((r) => r.version),
+  );
+  return readdirSync(MIGRATIONS_DIR)
+    .filter((f) => f.endsWith('.sql'))
+    .sort()
+    .filter((f) => !applied.has(f.split('_')[0] ?? f))
+    .map((file) => ({ file, sql: readFileSync(join(MIGRATIONS_DIR, file), 'utf8') }));
+}
 
 function collectTapLines(results: QueryResult | QueryResult[]): string[] {
   const list = Array.isArray(results) ? results : [results];
@@ -31,10 +55,16 @@ function collectTapLines(results: QueryResult | QueryResult[]): string[] {
   return lines;
 }
 
-async function runFile(client: Client, file: string, fixtures: string): Promise<TapSummary> {
+async function runFile(
+  client: Client,
+  file: string,
+  fixtures: string,
+  pending: readonly { file: string; sql: string }[],
+): Promise<TapSummary> {
   const sql = readFileSync(join(TEST_DIR, file), 'utf8');
   await client.query('begin');
   try {
+    for (const migration of pending) await client.query(migration.sql);
     await client.query('set local search_path = public, extensions');
     await client.query('create extension if not exists pgtap with schema extensions');
     await client.query(fixtures);
@@ -62,12 +92,21 @@ async function main(): Promise<void> {
   const client = new Client({ connectionString: url, ssl: { rejectUnauthorized: false } });
   await client.connect();
 
+  const pending = await pendingMigrations(client);
+  if (pending.length) {
+    console.log(
+      `Including ${pending.length} pending migration(s), rolled back after each file: ${pending
+        .map((m) => m.file)
+        .join(', ')}\n`,
+    );
+  }
+
   let failedFiles = 0;
   let total = 0;
   try {
     for (const file of files) {
       try {
-        const summary = await runFile(client, file, fixtures);
+        const summary = await runFile(client, file, fixtures, pending);
         total += summary.passed + summary.failed.length;
         const ok = summary.failed.length === 0 && summary.problems.length === 0;
         if (!ok) failedFiles += 1;
