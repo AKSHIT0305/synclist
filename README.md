@@ -32,7 +32,7 @@ SyncList is a shared to-do app built so your lists **stay visible on your PC**. 
 | Phase | Scope                                                                  | State                 |
 | ----- | ---------------------------------------------------------------------- | --------------------- |
 | 1     | Foundation: web + desktop shell, schema + RLS, Google sign-in, profile | 🟡 code done, testing |
-| 2     | Lists and tasks for a single user, offline-first (IndexedDB + outbox)  | ⏳ next               |
+| 2     | Lists and tasks for a single user, offline-first (IndexedDB + outbox)  | 🟡 code done, testing |
 | 3     | Pinned desktop widgets, tray icon, start at login                      | —                     |
 | 4     | Sync, sharing, invites, conflict handling                              | —                     |
 | 5     | Distribution: Windows installer builds, auto-update, installable PWA   | —                     |
@@ -45,8 +45,18 @@ SyncList is a shared to-do app built so your lists **stay visible on your PC**. 
 - [x] Desktop shell (Tauri v2) with the `synclist://` deep link for sign-in
 - [x] `npm run check` (typecheck, lint, Vitest) and `npm run build` pass
 - [ ] Supabase redirect URLs configured ([Google sign-in](#google-sign-in))
-- [ ] **Phase 1 check:** sign in with Google on the website (`npm run dev`) and in the desktop app (`npm run desktop`), set up the profile, land on the empty Lists home. Restart: still signed in.
+- [ ] **Phase 1 check:** sign in with Google on the website (`npm run dev`) and in the desktop app (`npm run desktop`), set up the profile, land on Today (empty). Restart: still signed in.
 - [ ] Website deployed to Vercel
+
+### Phase 2: what's done and what's left
+
+- [x] Task logic as pure, tested functions in `src/features/tasks/`: quick-add parser (`tomorrow`, `fri 5pm`, `12 dec`, `in 3 days`, `every weekday`, `!1`, `#list`), repeat rules, date-only dues, ordering keys, views (Today, Upcoming, Anytime, Logbook, lists, search) and screen sections
+- [x] Local database (`src/db/`, Dexie): lists, tasks, notes and steps, with an outbox of pending server writes (sent in Phase 4). Each signed-in user gets their own database.
+- [x] Migration `0008_tasks_v2.sql`: personal Inbox, repeat, date-only dues, moving tasks between lists, `task_steps`. pgTAP: 114 assertions pass (pending migrations are applied inside each rolled-back test transaction).
+- [x] Design system: tokens in `src/ui/tokens.css`, Studio skin, light/dark/system, Motion with reduced-motion support, Dialog/Sheet primitives (shadcn/ui pattern on Radix). Contrast is tested.
+- [x] Screens: sidebar, quick add with preview chips, task rows (animated complete, swipe to delete, drag and Alt+↑/↓ to reorder, Undo), detail drawer (list, date, time, repeat, priority, steps, notes), new/rename/delete list, search, keyboard shortcuts (`n`, `/`).
+- [ ] Merge `feat/web-desktop-foundation` into `main`, then from `main`: `npm run db:push` (applies `0008`), `npm run db:types`, and add the new columns and `task_steps` to `src/lib/database.types.ts`
+- [ ] **Phase 2 check:** with `npm run dev`, add tasks with quick add, complete and undo, reorder, edit in the drawer, reload: everything is still there (offline, nothing goes to Supabase yet)
 
 ---
 
@@ -186,20 +196,22 @@ Sign-in uses Supabase OAuth with the **PKCE** flow and the Google **Web applicat
 
 ### Tech stack
 
-| Concern            | Choice                                                                            |
-| ------------------ | --------------------------------------------------------------------------------- |
-| App                | Vite 8 + React 19 + React Router                                                  |
-| Language           | TypeScript strict, plus `noUncheckedIndexedAccess`. No `any` (lint error).        |
-| Desktop shell      | Tauri v2 (Rust + WebView2): small installer, low memory, fits always-on widgets   |
-| Styling            | Tailwind CSS v4, follows the system light/dark theme                              |
-| Server state       | TanStack Query (`networkMode: offlineFirst`)                                      |
-| Client state       | Zustand                                                                           |
-| Backend            | Supabase: Postgres with RLS, Auth, Realtime, Storage                              |
-| Local DB (Phase 2) | IndexedDB (Dexie), with an outbox for offline writes                              |
-| Ordering (Phase 2) | Fractional indexing (`tasks.position`, `text collate "C"`)                        |
-| Validation         | Zod v4                                                                            |
-| Tests              | Vitest + React Testing Library (jsdom); pgTAP for SQL. Playwright E2E is planned. |
-| Web hosting        | Vercel                                                                            |
+| Concern       | Choice                                                                            |
+| ------------- | --------------------------------------------------------------------------------- |
+| App           | Vite 8 + React 19 + React Router                                                  |
+| Language      | TypeScript strict, plus `noUncheckedIndexedAccess`. No `any` (lint error).        |
+| Desktop shell | Tauri v2 (Rust + WebView2): small installer, low memory, fits always-on widgets   |
+| Styling       | Tailwind CSS v4 with design tokens and skins (`src/ui/tokens.css`), light/dark    |
+| Motion        | Motion (`motion/react`): LazyMotion, Reorder, drag; honours reduce motion         |
+| UI primitives | Radix (`radix-ui`) in the shadcn/ui pattern, Lucide icons, Geist (self-hosted)    |
+| Server state  | TanStack Query (`networkMode: offlineFirst`)                                      |
+| Client state  | Zustand                                                                           |
+| Backend       | Supabase: Postgres with RLS, Auth, Realtime, Storage                              |
+| Local DB      | IndexedDB (Dexie), with an outbox for offline writes                              |
+| Ordering      | Fractional indexing (`tasks.position`, `text collate "C"`)                        |
+| Validation    | Zod v4                                                                            |
+| Tests         | Vitest + React Testing Library (jsdom); pgTAP for SQL. Playwright E2E is planned. |
+| Web hosting   | Vercel                                                                            |
 
 ### Project layout
 
@@ -210,12 +222,12 @@ src/                    All app code, imported as "@/…"
   features/
     auth/               resolveAuthRoute (pure), OAuth helpers, deep-link handler, auth store, phone OTP
     profile/            profile API, avatar resize + upload, name validation
-    lists/              Lists home (empty state for now)
-    settings/           Settings (sign out)
+    tasks/              pure task logic (dates, quick add, ordering, views, screens) and ui/ (screens)
+    settings/           Settings (appearance, sign out)
     system/             config-error and profile-error pages
   lib/                  env (zod), Supabase client, query client, platform detection, DB types
-  ui/                   small component kit (Button, TextField, Avatar, …)
-  db/                   Phase 2: IndexedDB schema, outbox, repositories (placeholder)
+  ui/                   design tokens, skins, Motion setup, primitives (Dialog, Sheet), Checkbox, toasts
+  db/                   IndexedDB schema, repository + outbox, live hooks (see src/db/README.md)
   sync/                 Phase 4: outbox worker, delta sync, realtime, conflict rules (placeholder)
 src-tauri/              Desktop shell: Rust entry, tauri.conf.json, capabilities, icons
 supabase/
@@ -234,14 +246,14 @@ The pure functions `resolveAuthRoute()` and `redirectFor()` in `src/features/aut
 ```
 not signed in ─────────────▶ /sign-in
 signed in, no profile yet ─▶ /welcome     name + photo (resized to 512 px, uploaded to the avatars bucket)
-otherwise ─────────────────▶ /            Lists home
+otherwise ─────────────────▶ /today       tasks (/inbox, /upcoming, /anytime, /logbook, /list/:id, /search; ?task=<id> opens a task)
 ```
 
 The session is stored in the browser's (or the desktop webview's) local storage and refreshed automatically.
 
 ### Data model
 
-Tables: `profiles`, `lists`, `list_members`, `invites`, `tasks`, `task_notes`.
+Tables: `profiles`, `lists`, `list_members`, `invites`, `tasks`, `task_notes`, and from `0008` `task_steps`. `0008` also adds each user's Inbox (`lists.is_inbox`, can't be deleted or shared), `tasks.repeat` and `tasks.due_has_time` (date-only dues are stored at UTC midnight).
 
 - **Sync columns:** every table has `updated_at`, `updated_by` and `deleted_at`. `tasks` and `task_notes` also have a server-owned `version` that bumps on every write.
 - **No hard deletes:** clients only soft-delete by setting `deleted_at`, including removing a list member, so removals sync like any other change.
@@ -336,10 +348,10 @@ npm run test:rls       # required if you touched supabase/
 
 ## Roadmap
 
-**Phase 2: lists and tasks for one user, offline-first** (next)
+**Phase 2: lists and tasks for one user, offline-first** (code done, see [status](#phase-2-whats-done-and-whats-left))
 
 - IndexedDB (Dexie) store in `src/db/` mirroring the server tables, with an outbox for pending writes.
-- Create, rename and delete lists; add, complete, reorder (fractional indexing), edit and delete tasks; task notes.
+- Smart views, quick add, steps, repeat, notes, reorder; Studio design system and motion.
 
 **Phase 3: desktop widgets**
 
