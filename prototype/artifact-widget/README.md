@@ -14,6 +14,14 @@ A working prototype of the SyncList desktop widget, built as a [Claude Artifact]
 - **@mentions** in the quick-add box, a task's title and its notes: type `@` and pick a person. They get a notification when the task is added or the panel is saved.
 - **Notifications panel** (bell in the top bar) with an unread badge, "mark all read", and a click that opens the task. New mentions also show a toast and, in the installed app, a desktop notification.
 - **Task panel edits are drafts until Done** (or `Ctrl+Enter`). Closing without Done offers a short-lived "Save".
+- **Waiting on** view: tasks where you @mentioned someone who hasn't finished them, grouped by person, with "✓ seen 5 min ago" marks (set when they open the task; "Mark all read" doesn't count) and a **👋 Nudge** (once per task per day).
+- **Reply** from the bell: appends `@Name reply` to the task notes and notifies the sender. New notifications arriving together are grouped into one toast.
+- **Reactions** 👍 🔥 ✅ on tasks, stored per person (`rx: { uid: { emoji: true|false } }`), with one notification per emoji per day.
+- **Paste a link** into quick add: it becomes a readable title (Google Docs/Sheets/Drive, YouTube, Figma and others get proper names) and the link goes in the notes.
+- **End-of-day wrap-up** at a chosen time (default 18:00): finished vs still open, with "Move unfinished to tomorrow" and undo.
+- **Cleared-list celebration** for both people when the last open task in a list is ticked (not when it's deleted).
+- Installed app: **quick add** shrinks the window to a small card and restores it after; the floating widget **snaps to screen corners** and remembers a spot per monitor ("Move to next screen" in the tray).
+- **Phones**: 16px inputs (no iOS zoom), a sticky Done bar, larger touch targets, no keyboard-only tips.
 - Seven themes that change the background art, fonts, colours, wording, completion effect and progress display: Studio, Arcade, Matchday, Zen, Cosmos, Trainer, Gym. Respects reduced motion.
 - Installed from the Claude desktop app it becomes a desktop app that can switch between a normal window and a **floating, always-on-top widget**, with a tray icon, a global `Ctrl+Shift+Space` quick add and reminder notifications.
 
@@ -26,6 +34,6 @@ A working prototype of the SyncList desktop widget, built as a [Claude Artifact]
 | Desktop widget | `desktop`: frameless transparent window, tray, shortcut | Tauri windows, tray and global-shortcut       |
 | Mentions       | `user.search()` picker; `db` collection `notifications` | `notifications` table + Realtime, push        |
 
-Task documents look like `{ listId, title, done, doneBy, doneAt, due: "YYYY-MM-DD", time: "HH:MM", repeat, priority: 0-3, notes, subtasks: [{ id, t, d }], order, createdBy, createdAt }`. Notification documents look like `{ to, from, kind: "mention", where: "task" | "note", taskId, title, snippet, createdAt, read }`; each viewer subscribes to the ones where `to` is their own id. Theme, sound and window preferences are kept per device in `localStorage`.
+Task documents look like `{ listId, title, done, doneBy, doneAt, due: "YYYY-MM-DD", time: "HH:MM", repeat, priority: 0-3, notes, subtasks: [{ id, t, d }], order, createdBy, createdAt }`. Notification documents look like `{ to, from, kind: "mention" | "reply" | "nudge" | "reaction", where: "task" | "note", emoji?, taskId, title, snippet, createdAt, read, seenAt? }`; each viewer subscribes to the ones where `to` is their own id. Theme, sound and window preferences are kept per device in `localStorage`.
 
 Data stored here lives in the artifact, not in our Supabase project.
