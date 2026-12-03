@@ -165,3 +165,10 @@
     transform: translateY(12px) scale(0.96);
   }
 }
+
+@keyframes sheet-left {
+  from {
+    transform: translateX(-40px);
+    opacity: 0.4;
+  }
+}
