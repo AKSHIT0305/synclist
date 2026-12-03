@@ -1,0 +1,167 @@
+/*
+ * Design tokens. A skin sets the plain variables below on [data-skin=…]; `@theme inline` maps
+ * them to Tailwind utilities (bg-panel, text-soft, rounded-card, shadow-2, ease-spring…), so a
+ * skin restyles the whole app without touching components. Light/dark comes from
+ * [data-theme], which src/ui/theme.ts keeps resolved to "light" or "dark".
+ *
+ * Contrast (checked in __tests__/ui/tokens-test.ts): ink, soft and accent-ink on panel, and
+ * on-accent on accent, are all at least 4.5:1. Plain `accent` is for fills and icons, not text.
+ */
+
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
+:root {
+  --font-text: 'Geist Variable', 'Segoe UI Variable', 'Segoe UI', system-ui, sans-serif;
+  --display-font: var(--font-text);
+  --display-size: clamp(30px, 4.4vw, 44px);
+  --display-tracking: -0.03em;
+  --display-case: none;
+
+  --r-sm: 8px;
+  --r: 14px;
+  --r-lg: 22px;
+
+  --curve-out: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --curve-spring: cubic-bezier(0.2, 0.9, 0.25, 1.18);
+  --dur-fast: 120ms;
+  --dur-base: 200ms;
+  --dur-slow: 320ms;
+  --dur-settle: 480ms;
+}
+
+/* ---- Studio: clean white and ink with a tangerine accent ---- */
+:root,
+[data-skin='studio'] {
+  --bg: #f3f3f5;
+  --panel: #ffffff;
+  --panel-2: #efeff2;
+  --ink: #111115;
+  --soft: #62626c;
+  --line: #e4e4ea;
+  --accent: #ff6a13;
+  --on-accent: #1d0b00;
+  --accent-ink: #b93c00;
+  --accent-2: #2e7cf6;
+  --danger: #d0263a;
+  --pri-low: #3d8bff;
+  --pri-med: #f59300;
+  --pri-high: #ff4d4f;
+  --elev-1: 0 1px 2px rgb(17 17 21 / 0.06), 0 1px 1px rgb(17 17 21 / 0.04);
+  --elev-2: 0 8px 24px -6px rgb(17 17 21 / 0.18), 0 2px 6px rgb(17 17 21 / 0.06);
+  --elev-3: 0 24px 64px -12px rgb(17 17 21 / 0.28), 0 4px 12px rgb(17 17 21 / 0.08);
+  --glow: none;
+  color-scheme: light;
+}
+
+[data-theme='dark'],
+[data-theme='dark'] [data-skin='studio'] {
+  --bg: #0b0b0e;
+  --panel: #141418;
+  --panel-2: #1d1d23;
+  --ink: #f2f2f5;
+  --soft: #9c9ca7;
+  --line: #27272e;
+  --accent-ink: #ff8a43;
+  --danger: #ff5c67;
+  --elev-1: 0 1px 2px rgb(0 0 0 / 0.5);
+  --elev-2: 0 10px 30px -8px rgb(0 0 0 / 0.7);
+  --elev-3: 0 28px 70px -12px rgb(0 0 0 / 0.8);
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-panel: var(--panel);
+  --color-panel-2: var(--panel-2);
+  --color-ink: var(--ink);
+  --color-soft: var(--soft);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --color-accent-strong: color-mix(in oklab, var(--accent) 82%, black);
+  --color-on-accent: var(--on-accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-accent-2: var(--accent-2);
+  --color-danger: var(--danger);
+  --color-pri-low: var(--pri-low);
+  --color-pri-med: var(--pri-med);
+  --color-pri-high: var(--pri-high);
+
+  /* shadcn/ui names, so its components work unchanged. */
+  --color-background: var(--bg);
+  --color-foreground: var(--ink);
+  --color-popover: var(--panel);
+  --color-popover-foreground: var(--ink);
+  --color-muted: var(--panel-2);
+  --color-muted-foreground: var(--soft);
+  --color-border: var(--line);
+  --color-ring: var(--accent);
+  --color-primary: var(--accent);
+  --color-primary-foreground: var(--on-accent);
+
+  --font-sans: var(--font-text);
+  --font-display: var(--display-font);
+
+  --text-display: var(--display-size);
+  --text-display--line-height: 1.05;
+  --text-title: 21px;
+  --text-title--line-height: 1.25;
+  --text-body: 15.5px;
+  --text-body--line-height: 1.45;
+  --text-meta: 12.5px;
+  --text-meta--line-height: 1.3;
+
+  --radius-chip: var(--r-sm);
+  --radius-card: var(--r);
+  --radius-sheet: var(--r-lg);
+
+  --shadow-1: var(--elev-1);
+  --shadow-2: var(--elev-2);
+  --shadow-3: var(--elev-3);
+  --shadow-glow: var(--glow);
+
+  --ease-out-soft: var(--curve-out);
+  --ease-spring: var(--curve-spring);
+}
+
+@utility display-type {
+  font-family: var(--display-font);
+  font-size: var(--display-size);
+  letter-spacing: var(--display-tracking);
+  text-transform: var(--display-case);
+  font-weight: 750;
+  line-height: 1.05;
+}
+
+/* Entrance keyframes. Used behind `motion-safe:` so "reduce motion" skips them. */
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+}
+
+@keyframes sheet-in {
+  from {
+    opacity: 0.4;
+    transform: translateX(32px);
+  }
+}
+
+@keyframes sheet-up {
+  from {
+    transform: translateY(40%);
+  }
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.96);
+  }
+}

@@ -29,12 +29,12 @@ export function SignInPage({ enablePhoneOtp }: { enablePhoneOtp: boolean }) {
         Continue with Google
       </Button>
       {waitingForBrowser && !signInError && (
-        <p className="text-sm text-neutral-600 dark:text-neutral-400" role="status">
+        <p className="text-sm text-soft" role="status">
           Finish signing in in your browser, then come back here.
         </p>
       )}
       {signInError && (
-        <p className="text-sm text-red-600 dark:text-red-400" role="alert">
+        <p className="text-sm text-danger" role="alert">
           {signInError}
         </p>
       )}
@@ -71,10 +71,7 @@ function PhoneSignIn() {
   }
 
   return (
-    <form
-      onSubmit={onSubmit}
-      className="flex flex-col gap-3 border-t border-neutral-200 pt-4 dark:border-neutral-800"
-    >
+    <form onSubmit={onSubmit} className="flex flex-col gap-3 border-t border-line pt-4">
       {e164 ? (
         <TextField
           label="6-digit code"

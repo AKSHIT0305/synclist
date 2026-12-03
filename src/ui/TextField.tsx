@@ -10,18 +10,18 @@ export function TextField({ label, error, className = '', ...rest }: TextFieldPr
   const errorId = `${id}-error`;
   return (
     <div className="flex flex-col gap-1.5">
-      <label htmlFor={id} className="text-sm font-medium text-neutral-700 dark:text-neutral-300">
+      <label htmlFor={id} className="text-sm font-medium text-soft">
         {label}
       </label>
       <input
         id={id}
         aria-invalid={error ? true : undefined}
         aria-describedby={error ? errorId : undefined}
-        className={`h-10 rounded-lg border border-neutral-300 bg-white px-3 text-sm outline-none focus:border-accent focus:ring-2 focus:ring-accent/30 dark:border-neutral-700 dark:bg-neutral-900 ${className}`}
+        className={`h-10 rounded-chip border border-line bg-panel px-3 text-sm text-ink outline-none focus:border-accent focus:ring-2 focus:ring-accent/30 ${className}`}
         {...rest}
       />
       {error && (
-        <p id={errorId} className="text-sm text-red-600 dark:text-red-400">
+        <p id={errorId} className="text-sm text-danger">
           {error}
         </p>
       )}

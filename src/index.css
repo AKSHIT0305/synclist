@@ -1,14 +1,6 @@
 @import 'tailwindcss';
-
-@theme {
-  --color-accent: #208aef;
-  --color-accent-strong: #1670c6;
-  --font-sans: 'Segoe UI Variable', 'Segoe UI', system-ui, -apple-system, sans-serif;
-}
-
-:root {
-  color-scheme: light dark;
-}
+@import '@fontsource-variable/geist';
+@import './ui/tokens.css';
 
 html,
 body,
@@ -17,5 +9,15 @@ body,
 }
 
 body {
-  @apply bg-neutral-50 font-sans text-neutral-900 antialiased dark:bg-neutral-950 dark:text-neutral-100;
+  @apply bg-bg font-sans text-body text-ink antialiased;
+}
+
+/* Thin, quiet scrollbars that follow the skin. */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
+}
+
+::selection {
+  background: color-mix(in oklab, var(--accent) 30%, transparent);
 }

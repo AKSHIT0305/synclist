@@ -9,7 +9,7 @@ export function ConfigErrorPage({ issues }: { issues: string[] }) {
       title="Setup needed"
       subtitle="Fill these in .env (see .env.example), then restart the dev server."
     >
-      <ul className="list-disc space-y-1 pl-5 font-mono text-xs text-red-700 dark:text-red-400">
+      <ul className="list-disc space-y-1 pl-5 font-mono text-xs text-danger">
         {issues.map((issue) => (
           <li key={issue}>{issue}</li>
         ))}

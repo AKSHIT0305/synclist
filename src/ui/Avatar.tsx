@@ -11,7 +11,7 @@ export function Avatar({ name, url, size = 40 }: AvatarProps) {
     <span
       aria-hidden="true"
       style={style}
-      className="inline-flex items-center justify-center rounded-full bg-accent font-semibold text-white"
+      className="inline-flex items-center justify-center rounded-full bg-accent font-semibold text-on-accent"
     >
       {initialsOf(name)}
     </span>
