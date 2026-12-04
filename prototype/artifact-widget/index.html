@@ -1,9 +1,11 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>SyncList Widget</title>
+<link rel="artifact-thumbnail" href="thumb.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b1628'/%3E%3Cg transform='translate(6.4 6.4) scale(.8)' fill='none' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M43 51.05A22 22 0 0 1 19.38 13.98' stroke='%232f7bff'/%3E%3Cpath d='M41.3 12.06A22 22 0 0 1 51.94 41.3' stroke='%2322d8f0'/%3E%3Cpath d='M22 33L29.5 40.5L43 25' stroke='%2328b4ff'/%3E%3C/g%3E%3Cg transform='translate(6.4 6.4) scale(.8)'%3E%3Cpath d='M25.1 10L22 19.5L15.1 9.6Z' fill='%231aa7ff'/%3E%3Cpath d='M49 47.6L46.9 37.9L57.8 42.9Z' fill='%2314b5ff'/%3E%3C/g%3E%3C/svg%3E">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&family=Press+Start+2P&family=Bebas+Neue&family=Zen+Maru+Gothic:wght@500;700;900&family=Space+Grotesk:wght@400;500;700&family=Pixelify+Sans:wght@500;700&family=Anton&display=swap">
-<script type="application/json" id="claude-artifacts-manifest">{"permissions": ["overlay", "shortcuts", "menu-bar", "notifications", "full-access"]}</script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&family=Press+Start+2P&family=Bebas+Neue&family=Zen+Maru+Gothic:wght@500;700;900&family=Space+Grotesk:wght@400;500;700&family=Pixelify+Sans:wght@500;700&family=Anton&family=Montserrat:wght@800&display=swap">
+<script type="application/json" id="claude-artifacts-manifest">{"permissions": ["overlay", "shortcuts", "menu-bar", "notifications"]}</script>
 <style>
 /* VOICE everyday tool that can put on a costume: calm by default, playful when the person picks a theme
    IDEA a personal task manager (Things/Todoist family) whose whole world changes with the theme: arcade cabinet, football pitch, raked sand, deep space
@@ -136,10 +138,8 @@ h1:empty::before{content:'Untitled list';opacity:.45}
 .addrow input::placeholder{color:var(--soft)}
 .send{width:40px;height:40px;border-radius:12px;background:var(--accent);color:var(--on);display:grid;place-items:center;transform:scale(.5);opacity:0;transition:transform .3s var(--spring),opacity .2s}
 .add.has .send{transform:none;opacity:1}
-.mic,.tidy{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;color:var(--soft);transition:background .2s,color .2s}
-.mic:hover,.tidy:hover{background:var(--panel2);color:var(--ink)}
-.mic.on{background:var(--danger);color:#fff;animation:micpulse 1.2s ease-in-out infinite}
-@keyframes micpulse{50%{box-shadow:0 0 0 8px color-mix(in srgb,var(--danger) 25%,transparent)}}
+.tidy{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;color:var(--soft);transition:background .2s,color .2s}
+.tidy:hover{background:var(--panel2);color:var(--ink)}
 .tidy{color:var(--accent)}
 .tidy.busy svg{animation:spin .8s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
@@ -406,6 +406,37 @@ ul{list-style:none;margin:0;padding:0}
 .quick .app{grid-template-columns:minmax(0,1fr)!important}
 .quick .main{justify-content:center}
 .quick .content{padding:14px 16px}
+/* ---------- who added a task / who wrote its notes ---------- */
+.meta .by{gap:5px}
+.byav{width:16px;height:16px;border-radius:50%;flex:none}
+.tnote .nby{font-weight:650;color:var(--ink)}
+.nbylbl{font-weight:500;color:var(--soft)}
+/* ---------- no text selection on task rows (open the task to select) ---------- */
+#groups,#groups *,.task,.task *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.task img{-webkit-user-drag:none;pointer-events:auto}
+.task.lift{box-shadow:0 14px 30px -10px #0008,0 0 0 2px var(--accent)}
+/* notifications: Reply sits on the time line instead of its own row */
+.nrow{display:grid;grid-template-columns:minmax(0,1fr) auto}
+.nrow>.nitem{grid-column:1;grid-row:1}
+.nrow>.nact{grid-column:2;grid-row:1;align-self:end;margin:0;padding:0 6px 8px 0}
+.nrow>.nreply{grid-column:1/-1}
+.sub{text-wrap:pretty}
+@media (max-width:820px){
+  .meta .by.mine{display:none}
+  .detail{scroll-padding-bottom:120px}
+}
+/* ---------- SyncList logo ---------- */
+.lockup{display:inline-flex;align-items:center;gap:9px;min-width:0}
+.lockup .mark{width:30px;height:30px;flex:none;filter:drop-shadow(0 0 6px #1aa7ff55)}
+.wm{display:inline-flex;gap:.3em;font:800 17px/1 Montserrat,Geist,ui-sans-serif,sans-serif;letter-spacing:.03em;white-space:nowrap}
+.wm b{font-weight:800;color:var(--ink)}
+.wm i{font-style:normal;background:linear-gradient(90deg,#1e90ff,#22e3ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.brand .lockup{flex:1}
+.tbrand{display:none;align-items:center;margin-left:4px}
+.tbrand .mark{width:26px;height:26px}
+.tbrand .wm{font-size:15px}
+@media (max-width:820px){.tbrand{display:inline-flex}}
+.app.sideoff .tbrand{display:inline-flex}
 /* ---------- phones and touch screens ---------- */
 #toastMsg{min-width:0}
 .toast button{flex:none}
@@ -510,11 +541,23 @@ ul{list-style:none;margin:0;padding:0}
   <div class="floor"></div><div class="chalkdust"></div>
   <svg class="rack" viewBox="0 0 600 160"><rect x="30" y="72" width="540" height="16" rx="4" fill="#bbb"/><rect x="70" y="10" width="40" height="140" rx="6" fill="#eee"/><rect x="118" y="30" width="26" height="100" rx="5" fill="#eee"/><rect x="490" y="10" width="40" height="140" rx="6" fill="#eee"/><rect x="456" y="30" width="26" height="100" rx="5" fill="#eee"/></svg>
 </div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <linearGradient id="slg1" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#3b5bff"/><stop offset="1" stop-color="#1aa7ff"/></linearGradient>
+  <linearGradient id="slg2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2ef2e0"/><stop offset="1" stop-color="#14b5ff"/></linearGradient>
+  <linearGradient id="slg3" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#1e88ff"/><stop offset="1" stop-color="#2fd8ff"/></linearGradient>
+  <symbol id="slmark" viewBox="0 0 64 64">
+    <path d="M43 51.05A22 22 0 0 1 19.38 13.98" fill="none" stroke="url(#slg1)" stroke-width="6" stroke-linecap="round"/>
+    <path d="M25.1 10L22 19.5L15.1 9.6Z" fill="#1aa7ff"/>
+    <path d="M41.3 12.06A22 22 0 0 1 51.94 41.3" fill="none" stroke="url(#slg2)" stroke-width="6" stroke-linecap="round"/>
+    <path d="M49 47.6L46.9 37.9L57.8 42.9Z" fill="#14b5ff"/>
+    <path d="M22 33L29.5 40.5L43 25" fill="none" stroke="url(#slg3)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  </symbol>
+</defs></svg>
 <svg width="0" height="0" style="position:absolute"><defs><linearGradient id="cg"><stop offset="0" stop-color="#4fd1ff"/><stop offset="1" stop-color="#8b7bff"/></linearGradient></defs></svg>
 
 <div class="app" id="app">
   <aside class="side" id="side">
-    <div class="brand"><span class="logo"><svg class="ic" viewBox="0 0 24 24"><path d="M5 12.5l4.2 4.2L19 7"/></svg></span>SyncList<button class="navClose" id="navClose" aria-label="Close sidebar" title="Close sidebar"><svg class="ic" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button></div>
+    <div class="brand"><span class="lockup" role="img" aria-label="SyncList"><svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><use href="#slmark"/></svg><span class="wm" aria-hidden="true"><b>SYNC</b><i>LIST</i></span></span><button class="navClose" id="navClose" aria-label="Close sidebar" title="Close sidebar"><svg class="ic" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button></div>
     <label class="search"><svg class="ic" viewBox="0 0 24 24" style="width:16px;height:16px"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="q" placeholder="Search" aria-label="Search tasks"></label>
     <nav id="views"></nav>
     <div class="sh"><span>Lists</span><span class="shb"><button id="delMode" aria-label="Delete lists" title="Delete lists" aria-pressed="false"><svg class="ic" viewBox="0 0 24 24" style="width:16px;height:16px"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button><button id="newList" aria-label="New list"><svg class="ic" viewBox="0 0 24 24" style="width:16px;height:16px"><path d="M12 5v14M5 12h14"/></svg></button></span></div>
@@ -530,6 +573,7 @@ ul{list-style:none;margin:0;padding:0}
   <main class="main" id="main">
     <div class="top">
       <button class="ib menuBtn" id="menuBtn" aria-label="Open lists" aria-controls="side" aria-expanded="false"><svg class="ic" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button>
+      <span class="tbrand lockup" role="img" aria-label="SyncList"><svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><use href="#slmark"/></svg><span class="wm" aria-hidden="true"><b>SYNC</b><i>LIST</i></span></span>
       <span class="sp"></span>
       <button class="ib" id="install" hidden>Install as widget</button>
       <button class="ib" id="float" hidden>Float on desktop</button>
@@ -546,7 +590,7 @@ ul{list-style:none;margin:0;padding:0}
       </div>
       <p class="qhint" id="qhint">Quick add · <kbd>Enter</kbd> save · <kbd>Esc</kbd> cancel</p>
       <form class="add" id="add" autocomplete="off">
-        <div class="addrow"><span class="plus"></span><input id="newTask" aria-label="New task" maxlength="300"><button type="button" class="tidy" id="tidy" hidden aria-label="Tidy with Claude" title="Tidy with Claude"><svg class="ic" viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg></button><button type="button" class="mic" id="mic" hidden aria-label="Speak a task" aria-pressed="false" title="Speak a task"><svg class="ic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><button class="send" aria-label="Add task"><svg class="ic" viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button></div>
+        <div class="addrow"><span class="plus"></span><input id="newTask" aria-label="New task" maxlength="300"><button type="button" class="tidy" id="tidy" hidden aria-label="Tidy with Claude" title="Tidy with Claude"><svg class="ic" viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg></button><button class="send" aria-label="Add task"><svg class="ic" viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button></div>
         <div class="chips" id="chips"></div>
       </form>
       <p class="tips" id="tips">Type <kbd>tomorrow</kbd> <kbd>fri 5pm</kbd> <kbd>12 dec</kbd> <kbd>daily</kbd> <kbd>!1</kbd> <kbd>#list</kbd> in a task to set it. <span class="keys"><kbd>N</kbd> new task · <kbd>/</kbd> search · <kbd>Esc</kbd> close.</span></p>
@@ -566,7 +610,7 @@ ul{list-style:none;margin:0;padding:0}
     <div class="two"><div class="f"><label for="dTime">Reminder time</label><input type="time" id="dTime"></div><div class="f"><label for="dRepeat">Repeat</label><select id="dRepeat"><option value="">Never</option><option value="daily">Every day</option><option value="weekdays">Weekdays</option><option value="weekly">Every week</option><option value="monthly">Every month</option></select></div></div>
     <div class="f"><label>Priority</label><div class="seg" id="dPri"><button data-p="0">None</button><button data-p="1"><i class="pdot" style="background:var(--pri1)"></i>Low</button><button data-p="2"><i class="pdot" style="background:var(--pri2)"></i>Medium</button><button data-p="3"><i class="pdot" style="background:var(--pri3)"></i>High</button></div></div>
     <div class="f"><label>Steps <span id="dSubCount"></span></label><div class="subbar" id="dSubBar"><i></i></div><ul class="subs" id="dSubs"></ul><form class="subadd" id="dSubAdd" autocomplete="off"><input id="dSubIn" placeholder="Add a step" maxlength="200"></form></div>
-    <div class="f"><label for="dNotes">Notes</label><div class="mwrap"><textarea class="notes" id="dNotes" placeholder="Links, details, anything useful" maxlength="5000" aria-controls="mMenu"></textarea></div></div>
+    <div class="f"><label for="dNotes">Notes <span class="nbylbl" id="dNotesBy"></span></label><div class="mwrap"><textarea class="notes" id="dNotes" placeholder="Links, details, anything useful" maxlength="5000" aria-controls="mMenu"></textarea></div></div>
     <div class="f" id="dWho" hidden><label>Mentioned</label><ul class="dwho" id="dWhoList"></ul></div>
     <div class="dsave"><button class="dDone" id="dDone" title="Save changes (Ctrl+Enter)">Done</button><span class="dhint" id="dHint" hidden>Unsaved changes</span></div>
     <p class="dmeta" id="dMeta"></p>
@@ -999,6 +1043,7 @@ function fillRow(el, t, g) {
   if (g.showList) { const l = listOf(t); m.push(`<span><i class="dotc" style="width:8px;height:8px;border-radius:50%;background:${listColour(l)}"></i>${esc(listName(l))}</span>`); }
   const lk = /https:\/\/[^\s<>"']+/.exec(t.notes || '');
   if (lk) { let h = ''; try { h = new URL(lk[0]).hostname.replace(/^www\./, ''); } catch {} if (h) m.push('<a class="tlink" href="' + esc(lk[0]) + '" target="_blank" rel="noopener noreferrer">' + icon('link') + esc(h) + '</a>'); }
+  if (S.shared && t.createdBy) m.push('<span class="by' + (t.createdBy === S.me ? ' mine' : '') + '" title="Added by ' + esc(fullWho(t.createdBy)) + '">' + avImg(t.createdBy) + esc(shortWho(t.createdBy)) + '</span>');
   if (g.wait) { for (const p of peopleFor(t.id)) m.push('<span class="wseen' + (p.read ? ' ok' : '') + '">' + (p.read ? '✓ ' : '') + esc(N.names.get(p.to) || 'Someone') + ' · ' + (p.seen === 'at' ? 'seen ' + esc(ago(p.seenAt)) : p.seen === 'legacy' ? 'seen' : 'not seen yet') + '</span>'); }
   el.querySelector('.meta').innerHTML = m.join('');
   el.querySelector('.who').dataset.uid = (t.done && t.doneBy) || '';
@@ -1013,7 +1058,9 @@ function fillRow(el, t, g) {
     };
     return li;
   }));
-  const nt = el.querySelector('.tnote'); nt.textContent = t.notes || ''; nt.hidden = !t.notes;
+  const nt = el.querySelector('.tnote');
+  nt.textContent = t.notes || ''; nt.hidden = !t.notes;
+  if (t.notes && S.shared && t.notesBy) { const b = document.createElement('b'); b.className = 'nby'; b.textContent = shortWho(t.notesBy) + ': '; nt.prepend(b); }
   fillRx(el, t);
 }
 function snapRects() { const m = new Map(); rows.forEach((el, id) => m.set(id, el.getBoundingClientRect())); return m; }
@@ -1346,7 +1393,8 @@ function renderDetail(force) {
     return li;
   }));
   const meta = [];
-  if (t.createdAt) meta.push(`Added ${ago(t.createdAt)}`);
+  if (t.createdAt) meta.push('Added' + (S.shared && t.createdBy ? ' by ' + fullWho(t.createdBy) : '') + ' ' + ago(t.createdAt));
+  $('#dNotesBy').textContent = S.shared && t0.notesBy && t0.notes ? '· last edited by ' + fullWho(t0.notesBy) + (t0.notesAt ? ', ' + ago(t0.notesAt) : '') : '';
   if (t.done && t.doneAt) meta.push(`finished ${ago(t.doneAt)}`);
   $('#dMeta').textContent = meta.join(' · ');
   ['#dTitle', '#dNotes', '#dSubIn'].forEach((s) => { $(s).readOnly = S.ro; });
@@ -1374,6 +1422,7 @@ function saveText() {
   const t = S.tasks.find((x) => x.id === S.openId); if (!t || S.ro) return 0;
   const v = draftDiff(), title = v.title ?? t.title ?? '', notes = v.notes ?? t.notes ?? '';
   DR.v = {};
+  if ('notes' in v && S.me) { v.notesBy = S.me; v.notesAt = Date.now(); }
   if (Object.keys(v).length) store.patch('task', t.id, v);
   if (pendingMentions.size) { const nt = { ...t, ...v }; sendMentions(nt, notes, 'notes'); sendMentions(nt, title, 'title'); }
   syncDone();
@@ -1404,7 +1453,10 @@ $('#dDone').onclick = () => { const n = saveText(); closeDetail(); if (n) toast(
 $('#detail').addEventListener('keydown', (e) => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); $('#dDone').click(); } });
 
 /* ---------- notifications panel ---------- */
-const N = { col: null, items: [], open: false, since: Date.now(), seen: new Set(), sent: [], names: new Map() };
+const N = { col: null, items: [], open: false, since: Date.now(), seen: new Set(), sent: [], names: new Map(), av: new Map() };
+const shortWho = (id) => (id === S.me ? 'You' : (N.names.get(id) || '').split(/\s+/)[0] || 'Someone');
+const fullWho = (id) => (id === S.me ? 'you' : N.names.get(id) || 'someone');
+const avImg = (id) => { const a = N.av.get(id); return a ? '<img class="byav" alt="" src="' + esc(a) + '">' : ''; };
 const PL = { url: null, title: null };
 const LINKTOK = 'LINKTITLE';
 function parseInput(text) {
@@ -1446,7 +1498,7 @@ async function renderNotifs() {
     row.querySelector('.nw').textContent = ago(n.createdAt) + (n.read ? '' : ' · new');
     row.querySelector('.nitem').onclick = () => openNotif(n);
     const rb = row.querySelector('.nrep');
-    rb.hidden = S.ro || !n.taskId || !n.from || n.from === S.me;
+    rb.hidden = S.ro || !n.taskId || !n.from || n.from === S.me || n.kind === 'reaction';
     rb.textContent = replyOpen === n.id ? 'Cancel' : 'Reply';
     rb.onclick = () => { replyOpen = replyOpen === n.id ? null : n.id; replyJust = !!replyOpen; replyFocus = false; renderNotifs(); };
     if (replyOpen === n.id) {
@@ -1475,7 +1527,7 @@ function sendReply(n, text, name) {
   if (!t) { toast('That task has been deleted.'); return; }
   const line = (name ? '@' + name + ' ' : '') + msg;
   const base = (t.notes || '').replace(/\s+$/, '');
-  store.patch('task', t.id, { notes: (base ? base + '\n' : '') + line });
+  store.patch('task', t.id, { notes: (base ? base + '\n' : '') + line, notesBy: S.me, notesAt: Date.now() });
   if (S.openId === t.id && 'notes' in DR.v) { const d = String(DR.v.notes || '').replace(/\s+$/, ''); DR.v.notes = (d ? d + '\n' : '') + line; renderDetail(true); }
   N.col.add({ to: n.from, from: S.me, kind: 'reply', where: 'note', taskId: t.id, title: (t.title || '').slice(0, 120), snippet: msg.slice(0, 160), createdAt: Date.now(), read: false }).catch(writeFailed);
   markRead(n);
@@ -1657,6 +1709,8 @@ for (const el of Object.values(MFIELDS)) {
 }
 addEventListener('resize', placeMentions);
 window.visualViewport?.addEventListener('resize', placeMentions);
+/* phones: keep the field you are typing in clear of the keyboard and the sticky Done bar */
+for (const el of [D.title, D.notes, $('#dSubIn')]) el.addEventListener('focus', () => { if (innerWidth <= 820) setTimeout(() => { el.scrollIntoView({ block: 'center', behavior: reduce.matches ? 'auto' : 'smooth' }); setTimeout(placeMentions, 350); }, 320); });
 $('#main').addEventListener('scroll', placeMentions);
 $('#detail').addEventListener('scroll', placeMentions);
 
@@ -1667,8 +1721,11 @@ async function refreshNames(ids) {
   if (!u.length) return;
   const ps = await user.profiles(u);
   let changed = false;
-  for (const id of u) { const nm = ps[id]?.name || ''; if (nm && N.names.get(id) !== nm) { N.names.set(id, nm); changed = true; } }
-  if (changed) { renderTasks(false); renderWho(); }
+  for (const id of u) {
+    const nm = ps[id]?.name || '', av = ps[id]?.avatarUrl || '';
+    if ((nm && N.names.get(id) !== nm) || (av && N.av.get(id) !== av)) { if (nm) N.names.set(id, nm); if (av) N.av.set(id, av); changed = true; }
+  }
+  if (changed) { renderTasks(false); renderWho(); renderDetail(); }
 }
 
 /* ---------- waiting on, seen and nudge ---------- */
@@ -1888,36 +1945,65 @@ setTimeout(checkWrap, 8000);
 function bindGestures(el, id) {
   el.addEventListener('pointerdown', (e) => {
     if (e.button > 0 || e.target.closest('.check,.scheck,.tdel,.rx,.rxadd,.tlink')) return;
-    const sx = e.clientX, sy = e.clientY, canDrag = el.parentElement?.dataset.drag === '1' && !S.ro;
-    let mode = null, dx = 0, dy = 0, list = null, slots = null, idx = 0;
+    const touch = e.pointerType === 'touch' || e.pointerType === 'pen';
+    const sx = e.clientX, sy = e.clientY, pid = e.pointerId, main = $('#main');
+    const canDrag = el.parentElement?.dataset.drag === '1' && !S.ro;
+    let mode = null, dx = 0, dy = 0, lastY = sy, list = null, slots = null, idx = 0, scStart = 0, raf = 0, hold = 0;
+    /* where the dragged row sits, counting the list's own scroll since the drag began */
+    const place = () => {
+      const z = curZoom(), off = dy + (main.scrollTop - scStart) * z;
+      el.style.transform = `translateY(${off / z}px) scale(1.02)`;
+      const y = slots[idx] + off, h = el.offsetHeight + 8;
+      const to = slots.filter((s, i) => i !== idx && s < y).length;
+      list.forEach((r, i) => {
+        if (r === el) return;
+        r.style.transition = 'transform .25s cubic-bezier(.2,.9,.25,1.1)';
+        r.style.transform = i > idx && i <= to ? `translateY(${-h}px)` : i < idx && i >= to ? `translateY(${h}px)` : '';
+      });
+      el._to = to;
+    };
+    /* drag near the top or bottom edge to scroll the list */
+    const edgeScroll = () => {
+      if (mode !== 'drag') return;
+      const r = main.getBoundingClientRect(), edge = 72;
+      let v = 0;
+      if (lastY < r.top + edge) v = -Math.ceil((r.top + edge - lastY) / 5);
+      else if (lastY > r.bottom - edge) v = Math.ceil((lastY - (r.bottom - edge)) / 5);
+      if (v) { const before = main.scrollTop; main.scrollTop += v; if (main.scrollTop !== before) place(); }
+      raf = requestAnimationFrame(edgeScroll);
+    };
+    const startDrag = () => {
+      mode = 'drag'; S.dragging = true; el.classList.add('dragging');
+      try { el.setPointerCapture(pid); } catch {}
+      list = [...el.parentElement.children]; idx = list.indexOf(el);
+      slots = list.map((r) => { const b = r.getBoundingClientRect(); return b.top + b.height / 2; });
+      scStart = main.scrollTop;
+      raf = requestAnimationFrame(edgeScroll);
+    };
+    /* while dragging or swiping, the page must not scroll under the finger */
+    const block = (t) => { if (mode === 'drag' || mode === 'swipe') t.preventDefault(); };
+    el.addEventListener('touchmove', block, { passive: false });
+    /* on touch screens, press and hold to pick a task up */
+    if (touch && canDrag) hold = setTimeout(() => { if (!mode) { el.classList.add('lift'); navigator.vibrate?.(12); startDrag(); place(); } }, 300);
     const move = (ev) => {
-      dx = ev.clientX - sx; dy = ev.clientY - sy;
+      if (ev.pointerId !== pid) return;
+      dx = ev.clientX - sx; dy = ev.clientY - sy; lastY = ev.clientY;
       if (!mode) {
-        if (Math.hypot(dx, dy) < 7) return;
-        mode = S.ro ? 'none' : Math.abs(dx) > Math.abs(dy) && dx < 0 ? 'swipe' : canDrag ? 'drag' : 'none';
-        el.setPointerCapture(ev.pointerId);
-        if (mode === 'drag') {
-          S.dragging = true; el.classList.add('dragging');
-          list = [...el.parentElement.children]; idx = list.indexOf(el);
-          slots = list.map((r) => { const b = r.getBoundingClientRect(); return b.top + b.height / 2; });
-        }
-        if (mode === 'swipe') el.querySelector('.trash').style.opacity = '1';
+        if (Math.hypot(dx, dy) < 8) return;
+        clearTimeout(hold);
+        if (!S.ro && Math.abs(dx) > Math.abs(dy) && dx < 0) { mode = 'swipe'; try { el.setPointerCapture(pid); } catch {} el.querySelector('.trash').style.opacity = '1'; }
+        else if (canDrag && !touch) startDrag();
+        else { mode = 'none'; return; }
       }
       if (mode === 'swipe') el.style.transform = `translateX(${Math.min(0, dx) / curZoom()}px)`;
-      if (mode === 'drag') {
-        el.style.transform = `translateY(${dy / curZoom()}px) scale(1.02)`;
-        const y = slots[idx] + dy, h = el.offsetHeight + 8;
-        let to = slots.findIndex((s) => y < s); if (to < 0) to = slots.length - 1;
-        list.forEach((r, i) => {
-          if (r === el) return;
-          r.style.transition = 'transform .25s cubic-bezier(.2,.9,.25,1.1)';
-          r.style.transform = i > idx && i <= to ? `translateY(${-h}px)` : i < idx && i >= to ? `translateY(${h}px)` : '';
-        });
-        el._to = to;
-      }
+      if (mode === 'drag') place();
     };
     const up = (ev) => {
+      if (ev.pointerId !== pid) return;
+      clearTimeout(hold); cancelAnimationFrame(raf);
       el.removeEventListener('pointermove', move); el.removeEventListener('pointerup', up); el.removeEventListener('pointercancel', up);
+      el.removeEventListener('touchmove', block);
+      el.classList.remove('lift');
       if (!mode) { if (ev.type === 'pointerup') openDetail(id); return; }
       if (mode === 'swipe') {
         if (dx < -90) return removeTask(id, el);
@@ -1942,6 +2028,12 @@ function bindGestures(el, id) {
     el.addEventListener('pointermove', move); el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
   });
 }
+
+/* rows never start a text selection or the long-press menu; open the task to select its text */
+const inRows = (n) => (n?.nodeType === 1 ? n : n?.parentElement)?.closest?.('#groups');
+document.addEventListener('selectstart', (e) => { if (inRows(e.target)) e.preventDefault(); });
+document.addEventListener('contextmenu', (e) => { if (inRows(e.target) && !e.target.closest?.('a')) e.preventDefault(); });
+document.addEventListener('dragstart', (e) => { if (inRows(e.target) && !e.target.closest?.('a')) e.preventDefault(); });
 
 /* ---------- theme picker ---------- */
 function renderSkins() {
@@ -2095,68 +2187,16 @@ document.addEventListener('keydown', (e) => {
 setInterval(() => { if (!document.hidden && S.ready) renderSide(); }, 60000);
 render(false);
 
-/* ---------- voice input and Claude tidy ---------- */
-const inp = $('#newTask'), micB = $('#mic'), tidyB = $('#tidy');
-let dict = null, sampler = null, dictBase = '', dictText = '', heard = false, tidyBusy = false, osName = '';
+/* ---------- Claude tidy ---------- */
+const inp = $('#newTask'), tidyB = $('#tidy');
+let sampler = null, tidyBusy = false;
 const syncAdd = () => {
   $('#add').classList.toggle('has', !!inp.value.trim()); renderChips();
   tidyB.hidden = !sampler || S.ro || (!tidyBusy && inp.value.trim().split(/\s+/).filter(Boolean).length < 3);
 };
 inp.addEventListener('input', syncAdd);
-$('#add').addEventListener('submit', (e) => {
-  if (dict?.active()) { e.preventDefault(); e.stopImmediatePropagation(); dict.stop().catch(() => {}); return; }
-  setTimeout(syncAdd, 0);
-}, true);
-const joined = () => `${dictBase} ${dictText}`.replace(/\s+/g, ' ').trim();
-function micTip() {
-  inp.focus();
-  toast(osName === 'win32' ? 'Press Windows + H to speak your task into the box.' : osName === 'darwin' ? 'Press Fn twice (or the mic key) to speak your task into the box.' : 'Voice input is not available here.');
-}
-/* In the installed app on Windows, the mic presses Windows + H for you: Windows voice typing starts listening straight into the box. */
-const u16 = (s) => btoa(Array.from(s, (c) => String.fromCharCode(c.charCodeAt(0) & 255, c.charCodeAt(0) >> 8)).join(''));
-const WIN_H = u16("Add-Type -Name K -Namespace W -MemberDefinition '[DllImport(\"user32.dll\")] public static extern void keybd_event(byte b, byte s, uint f, UIntPtr e);'\n[W.K]::keybd_event(0x5B,0,0,[UIntPtr]::Zero); [W.K]::keybd_event(0x48,0,0,[UIntPtr]::Zero); Start-Sleep -Milliseconds 40; [W.K]::keybd_event(0x48,0,2,[UIntPtr]::Zero); [W.K]::keybd_event(0x5B,0,2,[UIntPtr]::Zero)");
-let voiceUntil = 0, voiceTimer = 0, voiceStart = '';
-inp.addEventListener('input', () => {
-  if (Date.now() > voiceUntil) return;
-  clearTimeout(voiceTimer);
-  voiceTimer = setTimeout(() => { if (inp.value.trim() !== voiceStart) { voiceUntil = 0; micB.classList.remove('on'); tidy(true); } }, 2500);
-});
-async function winVoice() {
-  inp.focus();
-  let st = await desktop.permissions.state('full-access').catch(() => 'unavailable');
-  if (st === 'prompt') st = (await desktop.permissions.request(['full-access']).catch(() => ({})))['full-access'];
-  if (st !== 'granted') return micTip();
-  inp.focus();
-  voiceStart = inp.value.trim(); voiceUntil = Date.now() + 90000;
-  micB.classList.add('on'); setTimeout(() => micB.classList.remove('on'), 10000);
-  const p = desktop.childProcess.spawn('powershell.exe', ['-NoProfile', '-NonInteractive', '-WindowStyle', 'Hidden', '-EncodedCommand', WIN_H]);
-  p.on('error', () => { voiceUntil = 0; micB.classList.remove('on'); micTip(); });
-}
-micB.onclick = () => {
-  if (!dict && osName === 'win32' && desktop?.childProcess) { winVoice(); return; }
-  if (!dict) return micTip();
-  if (dict.active()) { dict.stop().catch(() => {}); return; }
-  dictBase = inp.value.trim(); dictText = ''; heard = false;
-  dict.start().catch((e) => {
-    if (e?.code === 'not_granted') toast('The microphone is off for SyncList. Turn it on in its Permissions.');
-    else if (e?.code === 'unavailable') { dict = null; micTip(); }
-    else if (e?.code === 'rate_limited' || e?.code === 'upstream_error') toast('Could not start listening. Try again.');
-  });
-};
-function wireDictation() {
-  dict.onPartial(({ text }) => { inp.value = `${joined()} ${text}`.trim(); inp.classList.toggle('partial', !!text); syncAdd(); });
-  dict.onFinal(({ text }) => { dictText += text; if (text.trim()) heard = true; inp.value = joined(); inp.classList.remove('partial'); syncAdd(); });
-  dict.onState(({ state, reason }) => {
-    const on = state !== 'idle';
-    micB.classList.toggle('on', on); micB.setAttribute('aria-pressed', String(on));
-    micB.setAttribute('aria-label', on ? 'Stop listening' : 'Speak a task'); micB.title = on ? 'Stop listening' : 'Speak a task';
-    if (on) return;
-    inp.classList.remove('partial'); inp.value = joined(); syncAdd(); inp.focus();
-    if (reason === 'rate_limited' || reason === 'upstream_error') toast('Listening stopped. Try again.');
-    if (heard && sampler) tidy(true);
-    heard = false;
-  });
-}
+$('#add').addEventListener('submit', () => { setTimeout(syncAdd, 0); }, true);
+
 async function tidy(auto) {
   const raw = inp.value.trim();
   if (!sampler || !raw || tidyBusy || S.ro) return;
@@ -2192,12 +2232,8 @@ async function tidy(auto) {
 }
 tidyB.onclick = () => tidy(false);
 (async () => {
-  const [dc, sp, dk] = await Promise.all([use('dictation'), use('sample'), use('desktop')]);
+  const sp = await use('sample');
   sampler = sp && typeof sp.json === 'function' ? sp : null;
-  try { osName = (await dk?.os?.platform?.()) || ''; } catch {}
-  if (!osName) osName = /Windows/.test(navigator.userAgent) ? 'win32' : /Mac/.test(navigator.userAgent) ? 'darwin' : '';
-  if (dc) { dict = dc; wireDictation(); }
-  micB.hidden = S.ro || (!dict && !osName);
   syncAdd();
 })();
 
@@ -2222,7 +2258,7 @@ tidyB.onclick = () => tidy(false);
   };
   store.sub(
     (lists, meta) => { S.lists = lists; gotL = true; settle(meta); if (gotT) render(true); },
-    (tasks, meta) => { const prevT = S.tasks; S.tasks = tasks; gotT = true; settle(meta); if (gotL) render(true); if (S.ready && gotL && prevT.length) watchClears(prevT, tasks); },
+    (tasks, meta) => { const prevT = S.tasks; S.tasks = tasks; gotT = true; settle(meta); if (gotL) render(true); if (S.ready && gotL && prevT.length) watchClears(prevT, tasks); if (store.shared) refreshNames(tasks.flatMap((t) => [t.createdBy, t.notesBy])); },
     (e) => { clearTimeout(timer); S.ready = true; $('#status').textContent = e?.code === 'revoked' ? 'Access changed' : 'Not syncing'; render(false); },
   );
 })();
@@ -2230,11 +2266,21 @@ tidyB.onclick = () => tidy(false);
 /* ---------- desktop widget ---------- */
 function drawIcon(size = 256) {
   const c = document.createElement('canvas'); c.width = c.height = size;
-  const g = c.getContext('2d'), col = getComputedStyle(root).getPropertyValue('--accent').trim() || '#ff6a13';
-  g.fillStyle = col; g.beginPath(); g.roundRect(size * 0.06, size * 0.06, size * 0.88, size * 0.88, size * 0.24); g.fill();
-  g.strokeStyle = '#ffffff'; g.lineWidth = size * 0.11; g.lineCap = g.lineJoin = 'round';
-  g.beginPath(); g.moveTo(size * 0.28, size * 0.52); g.lineTo(size * 0.44, size * 0.68); g.lineTo(size * 0.74, size * 0.34); g.stroke();
-  return c.toDataURL('image/png');
+  const g = c.getContext('2d');
+  g.fillStyle = '#0b1628'; g.beginPath(); g.roundRect(size * 0.04, size * 0.04, size * 0.92, size * 0.92, size * 0.22); g.fill();
+  try {
+  g.save(); g.translate(size * 0.1, size * 0.1); g.scale((size * 0.8) / 64, (size * 0.8) / 64);
+  g.lineWidth = 6; g.lineCap = 'round'; g.lineJoin = 'round';
+  const lg = (x1, y1, x2, y2, a, b) => { const q = g.createLinearGradient(x1, y1, x2, y2); q.addColorStop(0, a); q.addColorStop(1, b); return q; };
+  g.shadowColor = 'rgba(40,180,255,.55)'; g.shadowBlur = size / 40;
+  g.strokeStyle = lg(20, 56, 24, 10, '#3b5bff', '#1aa7ff'); g.stroke(new Path2D('M43 51.05A22 22 0 0 1 19.38 13.98'));
+  g.fillStyle = '#1aa7ff'; g.fill(new Path2D('M25.1 10L22 19.5L15.1 9.6Z'));
+  g.strokeStyle = lg(0, 10, 0, 48, '#2ef2e0', '#14b5ff'); g.stroke(new Path2D('M41.3 12.06A22 22 0 0 1 51.94 41.3'));
+  g.fillStyle = '#14b5ff'; g.fill(new Path2D('M49 47.6L46.9 37.9L57.8 42.9Z'));
+  g.strokeStyle = lg(22, 40, 43, 25, '#1e88ff', '#2fd8ff'); g.stroke(new Path2D('M22 33L29.5 40.5L43 25'));
+  g.restore();
+  } catch {}
+  try { return c.toDataURL('image/png'); } catch { return ''; }
 }
 let pinned = pref('pinned') !== '0', trayOn = false, floating = pref('floating') === '1';
 const FLOAT_OPTS = () => ({ frame: false, transparent: true, alwaysOnTop: pinned, hasShadow: false, resizable: true, minWidth: 240, minHeight: 200, dragHeight: 0 });
@@ -2255,7 +2301,7 @@ async function applyWindow() {
 }
 async function setFloating(on) {
   floating = on; pref('floating', on ? '1' : '0');
-  if (on) { await desktop.window.place({ anchor: 'top_right', margin: 24, width: 400, height: 640 }).catch(() => {}); await restoreSpot(); }
+  if (on) await desktop.window.place({ anchor: 'top_right', margin: 24, width: 400, height: 640 }).catch(() => {});
   else await desktop.window.place({ anchor: 'center', width: 1040, height: 720 }).catch(() => {});
   try { sessionStorage.removeItem('sl.applied'); } catch {}
   $('#float').hidden = on;
@@ -2276,7 +2322,7 @@ function updateTray() {
       { type: 'separator' },
       { label: 'Floating widget', type: 'checkbox', checked: floating, click: () => (floating ? setFloating(false) : $('#float').click()) },
       { label: 'Keep on top', type: 'checkbox', checked: pinned, enabled: floating, click: togglePin },
-      { label: 'Move to next screen', enabled: floating, click: () => moveNextScreen() },
+
     ],
   }).catch(() => {});
 }
@@ -2325,7 +2371,7 @@ document.addEventListener('pointermove', (e) => {
   if (!d.moved) { if (Math.hypot(dx, dy) < 4) return; d.moved = true; try { d.el.setPointerCapture(d.pid); } catch {} }
   wNext = { x: Math.round(d.b.x + dx), y: Math.round(d.b.y + dy) }; wPush();
 });
-const wEnd = () => { if (wdrag?.moved) { wJust = true; setTimeout(() => { wJust = false; }, 0); setTimeout(snapWidget, 40); } wdrag = null; };
+const wEnd = () => { if (wdrag?.moved) { wJust = true; setTimeout(() => { wJust = false; }, 0); } wdrag = null; };
 document.addEventListener('pointerup', wEnd); document.addEventListener('pointercancel', wEnd);
 document.addEventListener('click', (e) => { if (wJust) { e.stopPropagation(); e.preventDefault(); } }, true);
 /* resize the frameless widget from any corner or edge */
@@ -2355,7 +2401,7 @@ document.querySelectorAll('.rz').forEach((h) => {
     rzNext = { x: Math.round(x), y: Math.round(y), width: Math.round(w), height: Math.round(ht) };
     rzPush();
   });
-  const end = (e) => { const was = !!rz; rz = null; try { h.releasePointerCapture(e.pointerId); } catch {} if (was) setTimeout(snapWidget, 60); };
+  const end = (e) => { rz = null; try { h.releasePointerCapture(e.pointerId); } catch {} };
   h.addEventListener('pointerup', end); h.addEventListener('pointercancel', end);
 });
 /* ---------- quick add from the tray or Ctrl+Shift+Space ---------- */
@@ -2399,64 +2445,8 @@ $('#add').addEventListener('submit', () => {
 });
 addEventListener('blur', () => { if (QK.on && !$('#newTask').value.trim()) setTimeout(() => { if (QK.on && !document.hasFocus()) exitQuick(); }, 150); });
 
-/* ---------- snap the floating widget to screen corners, one spot per screen ---------- */
-const SNAP = 48, GAP = 16;
 const pause = (ms) => new Promise((r) => setTimeout(r, ms));
-function readSpots() { try { return JSON.parse(pref('spots') || '{}') || {}; } catch { return {}; } }
-async function displayOf(b) {
-  const ds = await desktop?.screen?.getAllDisplays?.().catch(() => null);
-  if (!ds?.length || !b) return { ds: ds || [], d: null };
-  const overlap = (r) => Math.max(0, Math.min(b.x + b.width, r.x + r.width) - Math.max(b.x, r.x)) * Math.max(0, Math.min(b.y + b.height, r.y + r.height) - Math.max(b.y, r.y));
-  const cx = b.x + b.width / 2, cy = b.y + b.height / 2;
-  const dist = (r) => Math.hypot(Math.max(r.x - cx, 0, cx - (r.x + r.width)), Math.max(r.y - cy, 0, cy - (r.y + r.height)));
-  const d = [...ds].sort((p, q) => overlap(q.bounds) - overlap(p.bounds) || dist(p.bounds) - dist(q.bounds))[0];
-  return { ds, d };
-}
-function spotBounds(wa, s, size) {
-  const w = Math.min(s?.w || size.width, wa.width), h = Math.min(s?.h || size.height, wa.height);
-  let x = s ? wa.x + s.dx : wa.x + wa.width - w - GAP, y = s ? wa.y + s.dy : wa.y + GAP;
-  const e = s?.edge || '';
-  if (e.includes('l')) x = wa.x + GAP;
-  if (e.includes('r')) x = wa.x + wa.width - w - GAP;
-  if (e.includes('t')) y = wa.y + GAP;
-  if (e.includes('b')) y = wa.y + wa.height - h - GAP;
-  x = Math.max(wa.x, Math.min(x, wa.x + wa.width - w));
-  y = Math.max(wa.y, Math.min(y, wa.y + wa.height - h));
-  return { x: Math.round(x), y: Math.round(y), width: Math.round(w), height: Math.round(h) };
-}
-async function snapWidget() {
-  if (!floating || !desktop?.window || QK.on) return;
-  for (let i = 0; i < 40 && (wBusy || wNext || rzBusy || rzNext); i++) await pause(25);
-  const b = await desktop.window.getBounds().catch(() => null);
-  const { d } = await displayOf(b);
-  if (!b || !d) return;
-  const wa = d.workArea;
-  let x = b.x, y = b.y, edge = '';
-  if (b.x - wa.x < SNAP) { x = wa.x + GAP; edge += 'l'; }
-  else if (wa.x + wa.width - (b.x + b.width) < SNAP) { x = wa.x + wa.width - b.width - GAP; edge += 'r'; }
-  if (b.y - wa.y < SNAP) { y = wa.y + GAP; edge += 't'; }
-  else if (wa.y + wa.height - (b.y + b.height) < SNAP) { y = wa.y + wa.height - b.height - GAP; edge += 'b'; }
-  if (x !== b.x || y !== b.y) await desktop.window.setBounds({ x: Math.round(x), y: Math.round(y) }).catch(() => {});
-  const spots = readSpots();
-  spots[d.id] = { edge, dx: Math.round(x - wa.x), dy: Math.round(y - wa.y), w: b.width, h: b.height };
-  pref('spots', JSON.stringify(spots));
-}
-async function restoreSpot() {
-  if (!floating || !desktop?.screen || !desktop?.window) return;
-  const b = await desktop.window.getBounds().catch(() => null);
-  const { d } = await displayOf(b);
-  const s = d && readSpots()[d.id];
-  if (!s) return;
-  await desktop.window.setBounds(spotBounds(d.workArea, s, b)).catch(() => {});
-}
-async function moveNextScreen() {
-  if (!floating || !desktop?.window) return;
-  const b = await desktop.window.getBounds().catch(() => null);
-  const { ds, d } = await displayOf(b);
-  if (!b || !d || ds.length < 2) { toast('Only one screen found'); return; }
-  const nd = ds[(ds.findIndex((x) => x.id === d.id) + 1) % ds.length];
-  await desktop.window.setBounds(spotBounds(nd.workArea, readSpots()[nd.id], b)).catch(() => {});
-}
+try { localStorage.removeItem('sl.spots'); } catch {}
 
 (async () => {
   desktop = await use('desktop');
@@ -2471,7 +2461,7 @@ async function moveNextScreen() {
   const st = await desktop.permissions.state().catch(() => null);
   if (floating && st?.overlay !== 'granted') { floating = false; pref('floating', '0'); }
   applyWindow();
-  if (floating) setTimeout(restoreSpot, 500);
+
   const prompts = ['menu-bar', 'shortcuts', 'notifications'].some((k) => st?.[k] === 'prompt');
   $('#float').hidden = floating && !prompts;
   $('#float').textContent = floating ? 'Turn on reminders' : 'Float on desktop';

@@ -10,7 +10,8 @@ A working prototype of the SyncList desktop widget, built as a [Claude Artifact]
 - Task manager views: Inbox, Today (with Overdue and "Finished today"), Upcoming (by day), Anytime (by list), Logbook, custom lists with colours, search.
 - Tasks: due date, reminder time, repeat (daily, weekdays, weekly, monthly), priority, steps (subtasks) with progress, notes, undo after complete or delete.
 - Quick add understands `tomorrow`, `fri 5pm`, `12 dec`, `next week`, `in 3 days`, `daily`, `every weekday`, `!1`–`!3` and `#list`.
-- Drag to reorder inside a list, swipe left to delete, `N` new task, `/` search, `Esc` close.
+- Drag to reorder inside a list (on touch screens, **press and hold** a task to pick it up; dragging to the top or bottom edge auto-scrolls), swipe left to delete, `N` new task, `/` search, `Esc` close. Task rows never select text: open the task to select or copy it.
+- **Who made it**: each row shows who added the task (only the other person's name on phones), notes start with their writer ("Krishna: …"), and the task panel shows "last edited by" and "Added by". Notes store `notesBy` and `notesAt` when saved.
 - **@mentions** in the quick-add box, a task's title and its notes: type `@` and pick a person. They get a notification when the task is added or the panel is saved.
 - **Notifications panel** (bell in the top bar) with an unread badge, "mark all read", and a click that opens the task. New mentions also show a toast and, in the installed app, a desktop notification.
 - **Task panel edits are drafts until Done** (or `Ctrl+Enter`). Closing without Done offers a short-lived "Save".
@@ -20,8 +21,10 @@ A working prototype of the SyncList desktop widget, built as a [Claude Artifact]
 - **Paste a link** into quick add: it becomes a readable title (Google Docs/Sheets/Drive, YouTube, Figma and others get proper names) and the link goes in the notes.
 - **End-of-day wrap-up** at a chosen time (default 18:00): finished vs still open, with "Move unfinished to tomorrow" and undo.
 - **Cleared-list celebration** for both people when the last open task in a list is ticked (not when it's deleted).
-- Installed app: **quick add** shrinks the window to a small card and restores it after; the floating widget **snaps to screen corners** and remembers a spot per monitor ("Move to next screen" in the tray).
-- **Phones**: 16px inputs (no iOS zoom), a sticky Done bar, larger touch targets, no keyboard-only tips.
+- Installed app: **quick add** (tray or `Ctrl+Shift+Space`) shrinks the window to a small card and restores it after.
+- **Phones**: 16px inputs (no iOS zoom), a sticky Done bar that the focused field scrolls clear of, larger touch targets, compact notifications, no keyboard-only tips.
+- **SyncList logo** (inline SVG mark + "SYNC LIST" wordmark) in the sidebar and, on phones, the top bar; the same mark is the desktop/tray icon and favicon, and `thumb.png` is the gallery image.
+- Removed on purpose: voice input / mic (and with it the `full-access` permission) and corner snapping of the floating widget.
 - Seven themes that change the background art, fonts, colours, wording, completion effect and progress display: Studio, Arcade, Matchday, Zen, Cosmos, Trainer, Gym. Respects reduced motion.
 - Installed from the Claude desktop app it becomes a desktop app that can switch between a normal window and a **floating, always-on-top widget**, with a tray icon, a global `Ctrl+Shift+Space` quick add and reminder notifications.
 
